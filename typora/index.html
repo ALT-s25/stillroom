@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171719">
+<title>Typora Wars · 代码打字练习</title>
+<link href="style.css" rel="stylesheet"><link href="legion.css" rel="stylesheet">
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 48 40" width="44" aria-hidden="true"><path fill="currentColor" d="M0 4H32L28 11H21L12 30L8 20L12 11H4ZM34 4H44L29 36H20L15 29L20 19L24 26Z"/></svg>Typora Wars</div>
+ <nav>
+ <button id="mine" title="我的题库" aria-label="我的题库"><i data-icon="library"></i><span>我的题库</span></button>
+ <button id="history" title="练习记录" aria-label="练习记录"><i data-icon="chart"></i><span>练习记录</span></button>
+ <button id="sound" aria-label="键盘音效" title="键盘音效"></button>
+ <button id="help" aria-label="使用帮助" title="使用帮助"><i data-icon="help"></i></button>
+ <a href="../index.html" title="回到房间" aria-label="回到房间"><i data-icon="back"></i><span>回到房间</span></a>
+ </nav>
+</header>
+<main>
+ <div class="tools">
+  <div class="modes">
+   <button data-mode="free" class="selected"><i data-icon="code"></i>自由练习</button>
+   <button data-mode="race"><i data-icon="timer"></i>限时挑战</button>
+  </div>
+  <div class="source">
+   <button id="lang" aria-label="选择编程语言" aria-haspopup="dialog"></button>
+   <button id="change" title="换一题" aria-label="换一题"><i data-icon="shuffle"></i><span>换一题</span></button>
+   <button id="restart" title="重新开始" aria-label="重新开始"><i data-icon="restart"></i></button>
+  </div>
+ </div>
+ <div class="editor">
+  <section id="typing" tabindex="0" aria-label="代码录入区，按下首个字符开始练习">
+    <div class="file"><button id="choose" aria-label="选择练习题"><span id="filename"></span><i data-icon="down"></i></button><span id="problem"></span></div>
+    <div id="lines"></div>
+    <div id="progress"></div>
+  </section>
+  <aside>
+   <div class="metric"><span id="timeLabel">用时</span><strong id="time">00:00</strong></div>
+   <div class="metric"><span>速度</span><strong id="wpm">0</strong><small>WPM</small></div>
+   <div class="metric"><span>准确率</span><strong id="accuracy">—</strong><small>%</small></div>
+  </aside>
+ </div>
+ <div class="info">
+   <div id="status" aria-live="polite"></div>
+   <div class="actions">
+    <button id="pause" hidden><i data-icon="pause"></i>暂停</button>
+    <span id="position"></span>
+    <button id="switchKeys" title="键盘布局、背光与试按" aria-label="键盘设置"><i data-icon="keyboard"></i><span>Y9000P</span><i data-icon="down"></i></button>
+    <button id="heat"><i data-icon="heat"></i>错键热图</button>
+   </div>
+ </div>
+ <div id="tester" hidden><span id="testRead"></span><button id="quitTest">结束试按</button></div>
+ <div id="board" aria-label="交互式机械键盘"></div>
+ <div id="foot">
+   <span id="guide"><kbd>Tab</kbd> 缩进　<kbd>Esc</kbd> 暂停　<kbd>⌫</kbd> 回退</span>
+   <span id="record"></span>
+ </div>
+</main>
+<dialog id="dialog"><div id="popup"></div></dialog>
+<div role="status" hidden id="toast"></div>
+<script src="exercises.js"></script>
+<script src="legion.js"></script>
+<script src="keyboard.js"></script>
+<script src="training.js"></script>
+<script src="app.js"></script>
+<script>
+if(window.parent!==window && window.name==='stillroom.tool'){
+  document.querySelector('a[href="../index.html"]').addEventListener('click',function(e){
+    e.preventDefault();window.parent.postMessage('stillroom.back','*');
+  });
+}
+</script>
+</body></html>

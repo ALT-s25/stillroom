@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Blueprint · 系统架构设计</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <strong
+        ><svg width="29" height="32" viewBox="0 0 30 32">
+          <path fill="#1758c9" d="M1 8 15 0 29 8 15 16Z" />
+          <path fill="#3585ed" d="M1 11 14 18V32L1 24Z" />
+          <path fill="#173865" d="M29 11 16 18V32L29 24Z" />
+          <path
+            stroke="white"
+            stroke-width="1.8"
+            d="M8 4 22 12M1 17 15 25 29 17"
+          /></svg
+        >Blueprint</strong
+      >
+      <h1><button id="project" data-act="project"></button></h1>
+      <span id="saveState"></span>
+      <div class="space"></div>
+      <a href="../index.html" id="back"><i data-i="back"></i>回到房间</a>
+      <button data-act="help" title="操作说明与估算方法">
+        <i data-i="help"></i>
+      </button>
+      <button data-act="templates" title="架构模板 (T)">
+        <i data-i="grid"></i><span>模板</span>
+      </button>
+      <button data-act="files" title="文件与示例">
+        <i data-i="folder"></i><span>文件</span>
+      </button>
+      <button data-act="lab" title="压力实验 (L)">
+        <i data-i="lab"></i><span>压力实验</span>
+      </button>
+      <button id="play" class="primary" data-act="play"></button>
+    </header>
+    <main>
+      <aside id="palette">
+        <div class="row">
+          <h2>组件库</h2>
+          <button class="mobile" data-act="close" aria-label="关闭">
+            <i data-i="close"></i>
+          </button>
+        </div>
+        <label class="search"
+          ><i data-i="search"></i
+          ><input
+            id="search"
+            type="search"
+            aria-label="搜索组件"
+            placeholder="搜索组件"
+        /></label>
+        <section id="items"></section>
+        <div class="foot">点击添加，或拖放到画布</div>
+      </aside>
+      <section id="sheet">
+        <div id="board">
+          <svg
+            id="stage"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-label="可编辑的服务拓扑图"
+            role="group"
+          >
+            <defs>
+              <marker
+                markerWidth="7"
+                markerHeight="7"
+                refX="5.5"
+                refY="3"
+                orient="auto"
+                id="arrow"
+              >
+                <path d="M0 0L6 3 0 6Z" fill="#6d89a9" />
+              </marker>
+            </defs>
+            <g id="world">
+              <g id="edges"></g>
+              <g id="nodes"></g>
+              <path
+                id="temp"
+                fill="none"
+                stroke="#2765db"
+                stroke-width="2"
+                pointer-events="none"
+              />
+            </g>
+          </svg>
+          <div class="dock tools">
+            <button class="mobile" data-act="add" title="组件库">
+              <i data-i="plus"></i>
+            </button>
+            <button data-mode="select" title="选择 (V)">
+              <i data-i="cursor"></i>
+            </button>
+            <button data-mode="pan" title="平移 (H)">
+              <i data-i="pan"></i>
+            </button>
+            <button data-mode="link" title="连接 (C)">
+              <i data-i="link"></i></button
+            ><b></b>
+            <button data-act="undo" title="撤销 (Ctrl+Z)">
+              <i data-i="undo"></i>
+            </button>
+            <button data-act="redo" title="重做 (Ctrl+Y)">
+              <i data-i="redo"></i>
+            </button>
+          </div>
+          <button
+            class="dock mobile stats"
+            data-act="stats"
+            title="查看模拟结果"
+          >
+            <i data-i="chart"></i>模拟
+          </button>
+          <div id="counts"></div>
+          <div id="guide" hidden></div>
+          <div class="dock zoom">
+            <button data-act="out" title="缩小"><i data-i="minus"></i></button
+            ><button id="percent" title="还原比例" data-act="normal"></button
+            ><button data-act="in" title="放大"><i data-i="plus"></i></button
+            ><b></b
+            ><button data-act="fit" title="适应画布 (F)">
+              <i data-i="fit"></i>
+            </button>
+          </div>
+          <svg id="map" viewBox="0 0 130 86" aria-label="缩略图"></svg>
+        </div>
+        <aside id="info"></aside>
+      </section>
+    </main>
+    <div id="dim" data-act="close"></div>
+    <dialog id="dialog"></dialog>
+    <div id="toast" hidden role="status"></div>
+    <input type="file" id="input" accept=".json" hidden />
+    <script src="devices.js"></script>
+    <script src="templates.js"></script>
+    <script src="app.js"></script>
+    <script>
+      if (window.parent !== window && window.name === "stillroom.tool") {
+        document
+          .querySelector('a[href="../index.html"]')
+          .addEventListener("click", function (e) {
+            e.preventDefault();
+            window.parent.postMessage("stillroom.back", "*");
+          });
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100f0e">
+<title>Stillroom · 我的工作室</title>
+<link rel="icon" href="room/mark.svg">
+<link rel="stylesheet" href="room/site.css"><link rel="stylesheet" href="room/desktop.css"><link rel="stylesheet" href="room/extras.css">
+</head>
+<body>
+<main id="room" aria-label="虚拟房间">
+<div id="three" hidden>
+ <canvas id="space" aria-label="可旋转的工作室，拖动查看，滚轮缩放"></canvas>
+ <div id="pins"></div><div id="organize" hidden><span>拖动物件调整位置</span><button data-act="restoreDesk">还原摆放</button><button data-act="edit" class="ok">完成</button></div><div id="hint" hidden></div>
+ <button id="pose" data-act="pose" title="恢复初始视角 · R"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 9V5q0-2 2-2h4m6 0h4q2 0 2 2v4m0 6v4q0 2-2 2h-4m-6 0H5q-2 0-2-2v-4"/><circle cx="12" cy="12" r="4"/></svg><span>拖动环视 · 滚轮缩放</span></button>
+</div>
+<div id="view">
+ <div id="stage">
+  <img id="wall" alt="窗边的工作桌，桌上有一台电脑、机械键盘、笔记和唱片机" src="room/tokyo.png" draggable="false" fetchpriority="high">
+  <canvas id="air" aria-hidden="true" width="1672" height="941"></canvas>
+  <div id="dimmer"></div>
+  <button class="screen" data-act="desktop" title="打开无限桌面">
+   <span id="monitorTime">00:00</span>
+   <span id="date"></span>
+   <span class="enter">进入桌面 <i data-i="run"></i></span>
+  </button>
+  <a class="portal hot" id="draft" href="blueprint/index.html"><span><b></b>Blueprint <i data-i="up"></i></span></a>
+  <a class="portal hot" id="paper" href="papers/index.html"><span><b></b>PaperSpace <i data-i="up"></i></span></a>
+  <a class="portal hot" id="keys" href="typora/index.html"><span><b></b>Typora Wars <i data-i="up"></i></span></a>
+  <button class="object" id="window" data-act="scenes" aria-label="窗外风景"><span>换个风景</span></button>
+  <button class="object" id="lamp" data-act="light" aria-label="调节桌灯"><span>灯光</span></button>
+  <button class="object" id="lantern" data-act="light" aria-label="调节纸灯"><span>灯光</span></button>
+  <button class="object" id="cup" data-act="focus" aria-label="开启专注时钟"><span>专注时钟</span></button>
+  <button class="object" id="cat" data-act="cat" aria-label="摸摸猫咪"><span>摸摸橘子</span></button>
+  <button class="object" id="turntable" data-act="record" aria-label="播放或暂停唱片"><span>唱片机</span></button>
+  <button class="object" id="speaker" data-act="mix" aria-label="打开混音台"><span>混音台</span></button>
+ </div>
+</div>
+<header class="roomHead chrome">
+ <h1><img src="room/mark.svg" alt="">Stillroom</h1>
+ <div id="mode"><button data-act="view3">3D</button><button data-act="view2">插画</button></div>
+ <div class="grow"></div>
+ <button class="word" data-act="edit" title="布置桌面 · B" aria-label="布置桌面" aria-pressed="false"><svg viewBox="0 0 24 24" class="ic" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M12 3v18M3 12h18M9 6l3-3 3 3m-6 12 3 3 3-3M6 9 3 12l3 3m12-6 3 3-3 3"/></svg><span>布置</span></button>
+ <button class="word" data-act="focus" title="专注时钟"><i data-i="timer"></i><span class="timeTitle">专注计时</span></button>
+ <button class="word" data-act="mix" title="声音与氛围" aria-label="声音与氛围"><i data-i="wave"></i><span>声音</span></button>
+ <button class="word" data-act="apps" aria-label="打开应用"><i data-i="apps"></i><span>应用</span></button>
+ <button class="plain" data-act="full" data-i="full" title="全屏" aria-label="全屏"></button>
+</header>
+<footer class="roomFoot chrome">
+ <div class="place">
+  <button class="scene" data-act="scenes"><i data-i="land"></i><span id="placeName">东京暮色</span><i data-i="down"></i></button>
+  <button class="weather" data-act="weather" title="切换天气"></button>
+ </div>
+ <button data-act="photo" id="photo" title="取景与拍照 · C" class="plain" aria-label="取景与拍照" data-i="camera"></button>
+ <div class="player">
+  <button class="album" data-act="mix" aria-label="选择音乐"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" fill="#151516" stroke="#ffffff66"/><g fill="none" stroke="#ffffff40"><circle cx="22" cy="22" r="13"/><circle cx="22" cy="22" r="16"/><circle cx="22" cy="22" r="18"/></g><circle cx="22" cy="22" r="8" fill="#f5955f"/><circle cx="22" cy="22" r="2" fill="#222"/><path d="M6 19Q9 10 18 6M38 25Q37 33 26 38" fill="none" stroke="white" stroke-width="2" opacity=".45"/></svg></button>
+  <button class="song" data-act="mix"><strong id="track"></strong><small id="musicState">点播音乐</small></button>
+  <button class="plain" data-act="prev" data-i="prev" aria-label="上一曲"></button>
+  <button class="listen" data-act="record" data-i="play" aria-label="播放"></button>
+  <button class="plain" data-act="next" data-i="next" aria-label="下一曲"></button>
+ </div>
+ <div class="more">
+  <button class="plain" data-act="light" title="灯光" data-i="bulb" aria-label="灯光"></button>
+  <button class="plain" data-act="hide" title="隐藏界面 · H" data-i="eye" aria-label="隐藏界面"></button>
+  <button class="plain" data-act="help" title="操作提示" data-i="help" aria-label="操作提示"></button>
+ </div>
+</footer>
+</main>
+<section id="desktop" aria-label="无限桌面" hidden>
+ <div class="bar">
+  <button data-act="room" class="return"><i data-i="back"></i>回到房间</button>
+  <button data-act="boards" class="boardName"><span id="boardTitle">我的桌面</span><i data-i="down"></i></button>
+  <div class="grow"></div>
+  <button class="locate" data-act="search" title="查找窗口 · Ctrl K" aria-label="查找窗口"><i data-i="search"></i><span>查找</span><kbd>Ctrl K</kbd></button>
+  <button data-act="focus" title="专注时钟"><i data-i="timer"></i><span class="timeTitle">专注计时</span></button>
+  <button data-act="mix" title="音乐与氛围" aria-label="音乐与氛围" data-i="wave"></button>
+  <button data-act="apps" title="所有应用" aria-label="所有应用" data-i="apps"></button>
+  <button data-act="help" title="桌面操作说明" aria-label="桌面操作说明" data-i="help"></button>
+ </div>
+ <div id="viewport"><div id="world"><svg id="wires" width="1" height="1" overflow="visible" aria-label="卡片连线"></svg><div id="cards"></div></div></div>
+ <div id="palette"></div>
+ <div class="zoomTools">
+  <button data-act="smaller" data-i="minus" title="缩小" aria-label="缩小"></button>
+  <button data-act="fit" id="scale" title="整理视野">100%</button>
+  <button data-act="bigger" data-i="plus" title="放大" aria-label="放大"></button>
+ </div>
+</section>
+<section id="toolView" hidden></section>
+<input id="files" type="file" accept="application/pdf,image/*,text/plain,.md,.json,.js,.css,.html,.py,.cpp,.rs,.java" multiple hidden>
+<input id="audioFile" type="file" accept="audio/*" hidden>
+<dialog id="panel" aria-labelledby="panelTitle"></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="room/sound.js"></script>
+<script src="room/room.js"></script>
+<script src="room/sessions.js"></script>
+<script src="room/mixer.js"></script>
+<script src="room/archive.js"></script>
+<script src="room/workshops.js"></script>
+<script src="room/desktop.js"></script>
+<script src="room/skies.js"></script>
+<script src="room/scene.bundle.js"></script>
+<script src="room/mode.js"></script>
+<script src="room/effects.js"></script>
+<script src="room/camera.js"></script>
+</body>
+</html>

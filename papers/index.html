@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PaperSpace · 论文阅读室</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" href="assets/mark.svg" />
+    <script defer src="sample.js"></script>
+    <script defer src="reader.js"></script>
+    <script defer src="study-tools.js"></script>
+  </head>
+  <body>
+    <header>
+      <button data-action="menu" data-i="menu" aria-label="文献库菜单"></button><strong>PaperSpace</strong
+      ><button data-action="notes" data-i="note" aria-label="打开笔记"></button>
+    </header>
+    <div id="mask" data-action="close"></div>
+    <aside id="side">
+      <h1><img width="32" src="assets/mark.svg" alt="" />PaperSpace</h1>
+      <button class="primary wide" data-action="upload" data-i="plus">导入 PDF</button
+      ><input id="file" hidden type="file" accept="application/pdf,.pdf" multiple />
+      <nav>
+        <button data-action="library" data-i="books">文献库<small id="count"></small></button>
+        <button data-action="lookup" data-i="lens">全文检索<small id="keys">Ctrl F</small></button>
+        <button data-action="graph" data-i="graph">引用图谱</button>
+        <button data-action="cards" data-i="cards">知识卡片<small id="ncard"></small></button>
+        <button data-action="review" data-i="repeat">间隔复习<small id="due"></small></button>
+        <button data-action="compare" data-i="compare">对照阅读</button>
+      </nav>
+      <div id="shelf">
+        <div class="label">最近阅读</div>
+        <section id="recent"></section>
+        <div class="label" id="toclabel">本文目录</div>
+        <section id="toc"></section>
+      </div>
+      <a href="../index.html" data-i="door">回到房间</a>
+    </aside>
+    <main>
+      <div id="tools">
+        <button data-action="panels" data-i="sidebar" aria-label="切换文献侧栏"></button>
+        <div class="group">
+          <button data-action="prev" data-i="left" aria-label="上一页"></button
+          ><input id="page" aria-label="跳转到页码" inputmode="numeric" /><span id="total"></span
+          ><button data-action="next" data-i="right" aria-label="下一页"></button>
+        </div>
+        <div class="group">
+          <button data-action="minus" data-i="minus" aria-label="缩小"></button
+          ><button id="scale" data-action="reset" title="恢复原始缩放"></button
+          ><button data-action="plus" data-i="plus" aria-label="放大"></button
+          ><button data-action="fit" data-i="fit" aria-label="适应宽度"></button>
+        </div>
+        <div class="group">
+          <button data-action="highlight" data-i="highlight" aria-label="框选高亮区域"></button
+          ><button data-action="new" data-i="note" aria-label="添加页面笔记"></button>
+        </div>
+        <button data-action="focus" data-i="focus" aria-label="切换专注模式"></button
+        ><button data-action="notes" data-i="sidebar" aria-label="切换笔记侧栏"></button>
+      </div>
+      <div id="locator" hidden></div>
+      <div id="reader"></div>
+    </main>
+    <aside id="notes">
+      <section id="lookup"></section>
+      <div class="heading">
+        <h2>研究笔记</h2>
+        <button data-i="export" data-action="export" aria-label="导出全部笔记为 Markdown"></button
+        ><button data-action="close" data-i="close" aria-label="关闭笔记"></button>
+      </div>
+      <div id="tabs"></div>
+      <section id="entries"></section>
+      <div id="write">
+        <button class="outline wide" data-action="add" data-i="plus">添加笔记</button>
+        <p id="privacy"></p>
+      </div>
+    </aside>
+    <div id="popup" hidden></div>
+    <dialog><form id="modal"></form></dialog>
+    <output id="toast" role="status"></output>
+  <script>
+if(window.parent!==window && window.name==='stillroom.tool'){
+  document.querySelector('a[href="../index.html"]').addEventListener('click',function(e){
+    e.preventDefault();window.parent.postMessage('stillroom.back','*');
+  });
+}
+</script>
+</body>
+</html>
