@@ -15,20 +15,28 @@
     model=window.buildRoom({
      save:v=>{if(!write('layout',v))toast('浏览器未能保存本次摆放')},read:()=>read('layout',{}),
      canvas:$('space'),pins:$('pins'),pose,hint:$('hint'),
+     notify:Home.update,initial:location.hash==='#desk'?'desk':'plan',
      act:action=>{if(['typora','papers','blueprint'].includes(action))launchTool(action);else actions[action]?.()},
-     readState:()=>({place,weather,light,keyboard,time:$('monitorTime').textContent,date:$('date').textContent,play:Radio.on})
+     readState:()=>({place,weather,light,keyboard,time:$('monitorTime').textContent,date:$('date').textContent,play:Radio.on,...Home.state(),...Edition.state(),...window.Collection?.state()})
     });
    }catch(error){console.warn('3D',error);three=false;toast('当前设备无法开启 3D，已切换到插画。')}
   }
   document.querySelector('.roomHead [data-act=edit]').hidden=!three;
   if(editing&&(!three||!isRoom))edit(false);
   $('photo').hidden=!three;view.hidden=!three;$('view').hidden=three;
-  all('#mode button').forEach((node,i)=>{const on=i===+!three;node.classList.toggle('selected',on);node.setAttribute('aria-pressed',String(on))});
+  Home.sync(three);
   model?.show(three&&isRoom);
   if(!three)fitRoom();
  }
  function toggle(on){three=on;sync();write('mode',three?'3D':'art')}
- actions.view3=()=>toggle(true);actions.view2=()=>toggle(false);
+ function visit(to){
+   if(editing)edit(false);
+   if(!three)toggle(true);
+   model?.visit(to)
+ }
+ actions.view3=()=>visit('plan');actions.view2=()=>toggle(false);
+ actions.seat=()=>visit('desk');actions.stroll=()=>visit('walk');
+ window.visitRoom=visit;
  function edit(value){
    if(!model)return;
    editing=value;
@@ -36,13 +44,20 @@
    document.querySelector('.roomHead [data-act=edit]').setAttribute('aria-pressed',String(value));
    $('organize').hidden=!value;model.edit(value);
  }
- actions.edit=()=>edit(!editing);actions.restoreDesk=()=>{model?.restore();toast('已还原初始摆放')};
+ actions.edit=()=>{if(editing)return edit(false);if(document.body.dataset.view==='desk')return edit(true);actions.interior()};actions.editDesk=()=>{dismiss();edit(true)};actions.restoreDesk=()=>{model?.restore();toast('已还原初始摆放')};
  actions.pose=()=>model?.reset();
  window.studioLens=()=>three&&isRoom&&!editing?model:null;
  window.addEventListener('hashchange',sync);
  document.addEventListener('keydown',e=>{
-   if(!isRoom||!three||$('panel').open||e.ctrlKey||e.metaKey||e.repeat||clean)return;
-   if(e.code==='KeyR')actions.pose();
+   if(!isRoom||!three||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.repeat||clean)return;
+   if(!editing){
+    if(e.code==='KeyR')actions.seat();
+    if(e.code==='KeyG')actions.view3();
+    if(e.code==='KeyM')actions.atlas();
+    if(e.code==='KeyT'&&!document.body.classList.contains('framing'))actions.hours();
+    if(e.code==='KeyE'&&!$('nearby').hidden)$('nearby').click();
+    if(e.code==='KeyW'&&document.body.dataset.view!=='walk'&&!document.body.classList.contains('framing'))actions.stroll();
+   }
    if(e.code==='KeyC'&&!editing)actions.photo();
    if(e.code==='KeyB'||(editing&&e.key==='Escape'))actions.edit();
  });

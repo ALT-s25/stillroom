@@ -7,11 +7,17 @@
 <title>Stillroom · 我的工作室</title>
 <link rel="icon" href="room/mark.svg">
 <link rel="stylesheet" href="room/site.css"><link rel="stylesheet" href="room/desktop.css"><link rel="stylesheet" href="room/extras.css">
+<link rel="stylesheet" href="room/life.css">
+<link rel="stylesheet" href="room/edition.css"><link rel="stylesheet" href="room/workbench.css"><link rel="stylesheet" href="room/station.css"><link rel="stylesheet" href="room/capsule.css">
+<link rel="stylesheet" href="room/museum.css"><link rel="stylesheet" href="room/server.css"><link rel="stylesheet" href="room/cat.css"><link rel="stylesheet" href="room/album.css">
 </head>
 <body>
 <main id="room" aria-label="虚拟房间">
 <div id="three" hidden>
  <canvas id="space" aria-label="可旋转的工作室，拖动查看，滚轮缩放"></canvas>
+ <div id="houseNav"><button id="atlas" data-act="atlas" title="房间导览 · M"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg><span>房间导览</span></button><button id="nearby" hidden></button></div>
+ <div id="stick" aria-label="拖动摇杆行走"><i></i></div>
+ <div id="tourTip">点击家具进入房间　·　拖动环视　·　滚轮缩放</div>
  <div id="pins"></div><div id="organize" hidden><span>拖动物件调整位置</span><button data-act="restoreDesk">还原摆放</button><button data-act="edit" class="ok">完成</button></div><div id="hint" hidden></div>
  <button id="pose" data-act="pose" title="恢复初始视角 · R"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 9V5q0-2 2-2h4m6 0h4q2 0 2 2v4m0 6v4q0 2-2 2h-4m-6 0H5q-2 0-2-2v-4"/><circle cx="12" cy="12" r="4"/></svg><span>拖动环视 · 滚轮缩放</span></button>
 </div>
@@ -39,9 +45,10 @@
 </div>
 <header class="roomHead chrome">
  <h1><img src="room/mark.svg" alt="">Stillroom</h1>
- <div id="mode"><button data-act="view3">3D</button><button data-act="view2">插画</button></div>
+ <div id="mode"><button data-act="view3" title="3D 全屋 · G">全屋</button><button data-act="seat" title="坐回书桌 · R">书桌</button><button data-act="stroll" title="自由漫步 · W">漫步</button><button data-act="view2">插画</button></div>
  <div class="grow"></div>
- <button class="word" data-act="edit" title="布置桌面 · B" aria-label="布置桌面" aria-pressed="false"><svg viewBox="0 0 24 24" class="ic" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M12 3v18M3 12h18M9 6l3-3 3 3m-6 12 3 3 3-3M6 9 3 12l3 3m12-6 3 3-3 3"/></svg><span>布置</span></button>
+ <button id="nowTime" data-act="hours" title="光影与时间" aria-label="光影与时间"><i data-i="sun"></i><b></b></button>
+ <button class="word" data-act="edit" title="布置房间 · B" aria-label="布置房间" aria-pressed="false"><svg viewBox="0 0 24 24" class="ic" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M12 3v18M3 12h18M9 6l3-3 3 3m-6 12 3 3 3-3M6 9 3 12l3 3m12-6 3 3-3 3"/></svg><span>布置</span></button>
  <button class="word" data-act="focus" title="专注时钟"><i data-i="timer"></i><span class="timeTitle">专注计时</span></button>
  <button class="word" data-act="mix" title="声音与氛围" aria-label="声音与氛围"><i data-i="wave"></i><span>声音</span></button>
  <button class="word" data-act="apps" aria-label="打开应用"><i data-i="apps"></i><span>应用</span></button>
@@ -72,7 +79,7 @@
   <button data-act="room" class="return"><i data-i="back"></i>回到房间</button>
   <button data-act="boards" class="boardName"><span id="boardTitle">我的桌面</span><i data-i="down"></i></button>
   <div class="grow"></div>
-  <button class="locate" data-act="search" title="查找窗口 · Ctrl K" aria-label="查找窗口"><i data-i="search"></i><span>查找</span><kbd>Ctrl K</kbd></button>
+  <button data-act="finder" title="工作区文件" aria-label="工作区文件"><i data-i="file"></i></button><button class="locate" data-act="search" title="查找窗口 · Ctrl K" aria-label="查找窗口"><i data-i="search"></i><span>查找</span><kbd>Ctrl K</kbd></button>
   <button data-act="focus" title="专注时钟"><i data-i="timer"></i><span class="timeTitle">专注计时</span></button>
   <button data-act="mix" title="音乐与氛围" aria-label="音乐与氛围" data-i="wave"></button>
   <button data-act="apps" title="所有应用" aria-label="所有应用" data-i="apps"></button>
@@ -93,15 +100,26 @@
 <div id="toast" role="status" hidden></div>
 <script src="room/sound.js"></script>
 <script src="room/room.js"></script>
+<script src="room/collection.js"></script>
+<script src="room/museum.js"></script>
+<script src="room/cat.js"></script>
+<script src="room/server.js"></script>
+<script src="room/station.js"></script>
+<script src="room/capsule.js"></script>
+<script src="room/life.js"></script>
+<script src="room/edition.js"></script>
 <script src="room/sessions.js"></script>
 <script src="room/mixer.js"></script>
 <script src="room/archive.js"></script>
 <script src="room/workshops.js"></script>
+<script src="room/workbench.js"></script>
 <script src="room/desktop.js"></script>
 <script src="room/skies.js"></script>
 <script src="room/scene.bundle.js"></script>
 <script src="room/mode.js"></script>
 <script src="room/effects.js"></script>
 <script src="room/camera.js"></script>
+<script src="room/album.js"></script>
+
 </body>
 </html>

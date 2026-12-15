@@ -1,0 +1,64 @@
+/* Apartment controls and light studies */
+#nowTime{gap:7px;min-height:36px;color:#ffe9ca;font-variant-numeric:tabular-nums}
+#nowTime:hover{color:var(--accent)}
+#nowTime b{font-size:13px;font-weight:500;letter-spacing:.03em}
+#nowTime .ic{width:18px}
+body[data-view=art] #nowTime,.styling :is(.chrome,#houseNav,#tourTip,#phoneRooms,#noteFlag){display:none!important}
+#arranger{position:absolute;z-index:9;left:50%;bottom:max(28px,6vh);transform:translateX(-50%);background:rgba(21,19,19,.94);border:1px solid #fff2;padding:6px;border-radius:26px;box-shadow:0 12px 40px #0005;display:flex;align-items:center;gap:4px;white-space:nowrap;backdrop-filter:blur(16px)}
+#arranger button{font-size:13px;padding:8px 15px;border-radius:20px}
+#arranger span{margin:0 16px;font-size:13px;color:var(--accent)}
+#arranger button:hover{background:#ffffff19}
+#arranger button:last-child{background:var(--cream);color:#181512}
+#panel[data-page=atlas]{background:linear-gradient(159deg,#23201f,#161516 57%);border:1px solid #ffffff14}
+#panel[data-page=atlas] #roomPlan{gap:6px;margin:6px 0 16px}
+#panel[data-page=atlas] #roomPlan button{background:linear-gradient(#37312b,#282626);border:1px solid #ffffff0c;transition:background .22s}
+#roomPlan .ic{color:#edc39b;stroke-width:1.45}
+#panel[data-page=atlas] #roomPlan button:is(:hover,.chosen){background:#503b2b;border-color:#ffc68252}
+.places{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0 9px}
+.places .goApp{justify-content:flex-start;gap:12px;padding:13px 15px;border-color:#ffffff1a;letter-spacing:.01em}
+.places .goApp .ic,.innerRows .ic:first-child{color:#eec296;stroke-width:1.45}
+#panel[data-page=atlas] .summaryRow,#seeWall{margin-top:12px;padding:13px 4px 0}
+#panel[data-page=atlas] .summaryRow:last-child{color:#c4c0be}
+#seeWall{justify-content:flex-start}
+#seeWall .ic:last-child{margin-left:auto}
+#seeWall .ic{flex:none}
+.innerRows button,.swatches button{display:flex;width:100%;text-align:left;justify-content:flex-start;gap:16px;padding:17px 2px}
+.innerRows .ic:last-child,.swatches .ic{margin-left:auto}
+.innerRows button:not(:last-child),.swatches button{border-bottom:1px solid #ffffff14}
+.innerRows button:hover,.swatches button:hover,.timeStrip button:hover{color:var(--accent)}
+.innerRows small{display:block;color:var(--muted);font-size:12px;margin:3px 0 0}
+.swatches{margin-bottom:20px}
+.swatches i{width:29px;height:29px;border:1px solid #ffffff34;border-radius:50%;box-shadow:inset 4px 4px 14px #ffffff19,inset -4px -4px 8px #0002}
+.swatches [aria-pressed=false] .ic,#useReal:not(.isOn) .ic:last-child{visibility:hidden}
+#daySky{border-radius:11px;isolation:isolate;overflow:hidden;position:relative;padding:23px;margin:8px 0 22px;display:flex;gap:8px;align-items:baseline;height:164px;text-shadow:0 2px 8px #0008}
+#daySky:before,#daySky:after{content:'';position:absolute;inset:0;z-index:-1}
+#daySky:before{background:center 39%/cover var(--view);filter:brightness(var(--lum));transition:filter .25s}
+#daySky:after{background:linear-gradient(142deg,#0f102478,transparent 71%)}
+#daySky i{width:29px;height:29px;border-radius:50%;position:absolute;top:var(--y);left:clamp(7%,var(--x),93%);transform:translate(-50%,-50%);background:#fffad9;box-shadow:0 0 14px #ffd363,0 0 40px 10px #ffae4994;z-index:-1}
+#daySky.nocturne i{background:#f0f8ff;box-shadow:0 0 18px 4px #b1dbff73}
+#daySky b{font:500 37px/1 Manrope,sans-serif;letter-spacing:-.03em}
+#daySky span{font-size:12px}
+#panel #hoursSlider{width:100%;margin:0 0 12px;accent-color:#ffc88d}
+.timeStrip{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.timeStrip button{background:#ffffff09;border-radius:6px;padding:9px 0;font-size:13px}
+#timeExplain{color:#b8b2ad;font-size:12px;min-height:32px}
+#panel[data-page=hours] .modalEnd button{padding:10px 12px;flex:1;background:#ffffff0d;border-radius:9px;font-size:13px}
+#panel[data-page=hours] .modalEnd button:hover{background:#fff2}
+@media(min-width:1131px) and (max-width:1380px){.roomHead{gap:16px}#houseNav{left:48%}#houseNav button{padding-inline:10px}}
+@media(min-width:1131px) and (max-width:1210px){.roomHead .word span{display:none}}
+@media(max-width:850px){#nowTime b{display:none}#nowTime{min-width:28px}}
+@media(max-width:640px){.roomHead h1{font-size:0;gap:0}#arranger{gap:0;padding:4px}#arranger span{margin:0 8px;font-size:11px}#arranger button{font-size:12px;padding:9px 10px}.places .goApp{gap:9px;padding:12px}}
+@media(max-width:465px){.roomHead{gap:2px}.roomHead h1{display:none}#mode button{padding-inline:8px}.roomHead .word{min-width:27px;width:30px}}
+@media(max-width:358px){#mode button{padding-inline:6px}.roomHead .word{width:26px}#nowTime{min-width:25px}#arranger button{padding-inline:7px}.places .goApp{font-size:12px;padding:10px 7px}}
+.mailReady{font-size:10px;color:var(--accent);margin-left:auto}
+@media(min-width:359px) and (max-width:640px){.roomHead [data-act=edit]{display:flex}}
+@media(max-width:358px){.roomHead [data-act=edit]{display:flex}.roomHead button.word{min-width:22px;width:23px}#mode button{padding-inline:5px}}
+@media(max-width:430px){.mailReady{font-size:0;width:6px;height:6px;border-radius:50%;background:var(--accent)}}
+#phoneTime{display:none}
+@media(max-aspect-ratio:7/10) and (min-height:665px){
+ body[data-view=plan]:not(.framing,.styling,.clean) #phoneTime{display:flex;flex-direction:column;position:absolute;z-index:3;top:24%;left:50%;transform:translate(-50%,-50%);gap:5px;color:#f5e8dc;text-shadow:0 2px 6px #0005}
+ #phoneTime span{font:500 10px/1.5 Manrope,sans-serif;letter-spacing:.33em;margin-left:.33em;color:#e3c6a9}
+ #phoneTime strong{font:400 clamp(36px,6vh,57px)/1.04 Manrope,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+ #phoneTime small{font-size:11px;letter-spacing:.1em;white-space:nowrap;opacity:.76}
+}
+@media(max-aspect-ratio:7/10) and (max-height:740px){body[data-view=plan]:not(.framing,.styling,.clean) #phoneTime{top:23%;gap:3px}}

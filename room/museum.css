@@ -1,0 +1,55 @@
+#panel[data-page="museum"]{width:min(920px,94vw);background:#201c19;color:#f5ebd7}
+#panel[data-page="museum"] .inside{padding:0}
+.msLayout{display:grid;grid-template-columns:minmax(0,1.26fr) minmax(320px,1fr)}
+.msArtwork{position:relative;background:#0b0f17;display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden}
+#msCanvas{width:100%;aspect-ratio:1;touch-action:none;cursor:grab;display:block}
+#msCanvas:active{cursor:grabbing}
+.msLegend{position:absolute;left:20px;bottom:18px;font-size:12px;color:#dacfbf;pointer-events:none}
+#msPlay{position:absolute;bottom:10px;right:14px;display:grid;place-items:center;background:#100e0c65;color:#f0e2c6;width:36px;height:36px;border-radius:50%;border:1px solid #ffffff36}
+.msInfo{display:flex;flex-direction:column;padding:23px 30px;gap:20px;min-width:0;background:linear-gradient(125deg,#2c2620,#201c19 72%)}
+.msRail,.msFooter,.msNav,.msLinks{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.msRail span,.msCode,.msStats small,.msSources{color:#c1b09c;font-size:12px;line-height:1.75}
+.msRail span,.msCode,.msStats small{font-family:Plex,monospace}
+#msLibrary,#msSelect{width:auto;min-width:0;max-width:70%;height:38px;border:1px solid #ffe4c035;color:#f2e5cf;background:#241e19;border-radius:8px;padding:0 10px}
+#msSelect{max-width:60%;font-size:13px}
+.msMain{margin:auto 0}
+.msMain h3{margin:10px 0;font:500 clamp(28px,3vw,39px)/1.3 Georgia,"Songti SC",SimSun,serif;color:#fff4db;overflow-wrap:anywhere}
+#panel .msMain p,#panel .msImport p{font-size:14px;color:#d9cebb;line-height:1.9;margin:6px 0 24px}
+.msLinks{justify-content:flex-start}
+.msLayout :is(button,a),.msFooter :is(button,a),.msImport button{color:#eadbc2;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;text-decoration:none;background:none;border:0;padding:0;font-size:13px;border-radius:7px;cursor:pointer}
+.msLinks :is(button,a){border:1px solid #eadbc23b;padding:0 15px;min-height:39px}
+.msLinks :is(button,a):first-child{color:#281c13;background:#edd4a7}
+.msLayout :is(button,a):hover,.msFooter :is(button,a):hover,.msImport button:hover,#msPlay:hover{background:#ffde9e24;color:#fff3dc}
+.msLayout button:disabled{opacity:.3;cursor:default}
+.msLayout svg,.msFooter svg{width:16px;height:16px}
+#msViewDates{margin-top:14px;color:#d5b990}
+.msPieces{padding-top:12px;border-top:1px solid #ffe7c224}
+.msFooter{padding:9px 24px;border-top:1px solid #ffe7c224}
+.msStats{color:#d8cab9;font-size:14px}
+#msTotals b{font:400 44px/1.1 Georgia,serif;color:#f9d79c}
+#msDate{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid #ffe7c224;padding-top:16px;margin-top:16px;gap:5px}
+#msDate strong{font:500 19px/1.28 Plex,monospace;color:#f9ebce}
+#msDate small{width:100%}
+.msStats .msNav button{width:36px;flex-shrink:0}
+#msRange{width:100%;accent-color:#e8c68b;min-width:0}
+.msNotice{font-size:12px;color:#edcc9d}
+.msNotice:empty{display:none}
+.msImport{max-width:590px;margin:auto;padding:28px}
+.msImport code{font:13px/1.6 Plex,monospace;color:#f4d293}
+#msPaste{width:100%;resize:vertical;display:block;font:14px/1.65 Plex,monospace;color:#e4d4c2;border:1px solid #e8c68b48;background:#171411;border-radius:9px;padding:12px 14px;margin:12px 0}
+.msImport .msLinks{margin-top:15px}
+@media(max-width:730px){
+ .msLayout{grid-template-columns:100%}
+ #msCanvas{max-width:min(94vw,32vh)}
+ .msInfo{padding:14px 19px;gap:13px}
+ .msLegend{left:12px;bottom:10px;font-size:11px}
+ #msPlay{bottom:6px;right:9px}
+ .msFooter{padding:6px 18px}
+ .msPieces{padding-top:6px}
+ .msMain h3{margin:5px 0}
+ #panel .msMain p{font-size:13px;margin:4px 0 14px}
+ #msDate{padding-top:10px;margin-top:9px}
+ #msViewDates{margin-top:6px}
+ #msTotals b{font-size:34px}
+ .msLinks :is(button,a){padding:0 10px}
+}

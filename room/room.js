@@ -72,7 +72,7 @@ function chooseScene(){
   modal('窗外风景',`<div class="locations">${scenes.map(([n,s],i)=>`<button data-scene="${i}"><img alt="" src="room/${$('three').hidden?'':'sky/'}${n}.png"><span>${s}${i===place?icon('check'):''}</span></button>`).join('')}</div>`);
 }
 function openLight(){
-  modal('光线与天气',`<label>室内亮度 <output id="level">${light}%</output><input type="range" min="20" max="100" value="${light}" id="dimmerInput"></label><div class="opt">${climates.map(([ico,t],i)=>`<button data-climate="${i}" class="${weather===i?'chosen':''}">${icon(ico)}${t}</button>`).join('')}</div><button class="wide" data-act="scenes">更换窗外风景 ${icon('run')}</button>`);
+  modal('光线与天气',`<button class="summaryRow" data-act="hours">${icon("sun")} 时段与日夜变化 ${icon("run")}</button><label>室内亮度 <output id="level">${light}%</output><input type="range" min="20" max="100" value="${light}" id="dimmerInput"></label><div class="opt">${climates.map(([ico,t],i)=>`<button data-climate="${i}" class="${weather===i?'chosen':''}">${icon(ico)}${t}</button>`).join('')}</div><button class="wide" data-act="scenes">更换窗外风景 ${icon('run')}</button>`);
   $('dimmerInput').oninput=e=>{light=+e.target.value;$('level').textContent=light+'%';$('dimmer').style.opacity=(100-light)/100;write('light',light)};
 }
 function updateRadio(){
@@ -107,12 +107,12 @@ function focusPanel(){Sessions.show()}
 function reset(minutes){Sessions.reset(minutes)}
 const products=[['desk','Infinite Desktop','无限画布与工作区',''],['chart','Blueprint','系统架构与流量模拟','blueprint'],['keyboard','Typora Wars','代码打字训练','typora'],['paper','PaperSpace','论文阅读与研究笔记','papers']];
 function appList(){
- modal('工作室应用',products.map(([ic,title,sub,path])=>`<a ${path?`href="${path}/index.html"`:'data-act="desktop" href="#desktop"'} class="listItem">${icon(ic)}<span><strong>${title}</strong><small>${sub}</small></span>${icon('up')}</a>`).join('')+'<button class="wide" id="studioStarter" data-act="workshops">'+icon('code')+' 计算机练习桌面</button>');
+ modal('工作室应用',Edition.links()+products.slice(1).map(([ic,title,sub,path])=>`<a ${path?`href="${path}/index.html"`:'data-act="desktop" href="#desktop"'} class="listItem">${icon(ic)}<span><strong>${title}</strong><small>${sub}</small></span>${icon('up')}</a>`).join('')+'<button class="wide" id="studioStarter" data-act="workshops">'+icon('code')+' 计算机练习桌面</button>');
 }
 function help(){
  modal(isRoom?'在房间里':'在无限桌面上',isRoom?
-  `<p>点亮显示器，打开可以拖动和缩放的工作桌面。墙上图纸、桌面键盘和左侧论文各是一款独立工具。三维模式下拖动环视，滚轮或双指缩放，按住右键拖动平移。按 R 回正视角。点「布置」或按 B 挪动咖啡、键盘、鼠标、台灯、论文、唱片机和猫窝。松手自动保存。插画模式在手机上可左右滑动。</p><p>按 C 打开取景器，拍下当前 3D 画面。按空格拍照，Esc 退出。打开「应用」里的「计算机练习桌面」可从一份示例开始。按 Ctrl + K 查找桌面内容。</p><p>点击窗景更换地点，点击台灯调节亮度和天气。点唱片机播放音乐，点音箱混合环境声。点击咖啡杯开始专注，猫咪也可以摸一摸。</p><p>按 H 隐藏标记，再次点击恢复。按 F 进入全屏。</p>`:
-  `<p>拖动空白处平移，滚轮或双指捏合缩放。双击空白处新建笔记。拖动标题栏移动窗口，拉右下角调节尺寸，双击标题栏重命名。</p><p>点击两个窗口各自的链条，建立或取消连线。点底部比例让所有窗口回到视野。点左上角的桌面名称切换、备份或导入工作区。按 Ctrl + K 在所有工作区查找内容。</p><p>代码和 PDF 窗口上方可以直接进入练习或阅读。点清单任务旁的时钟，按任务计时。</p><p>内容和附件保留在本机浏览器。清除浏览器数据会导致记录丢失，请为重要文字及时下载副本。终端是桌面操作用的模拟环境。</p>`);
+  `<p><b>全屋 · G</b>　点家具进入各个区域，按 M 打开导览。按 B 摆放客厅家具或换配色，按 T 调整天色，选择本地时间或自由预览。通过导览进入博物馆、机房、电台和时间胶囊。手机可以点下方的房间名称。</p><p><b>漫步</b>　WASD 行走，方向键左右转身，拖动环视。点地面可直行，遇到家具请绕开。手机使用左下角摇杆。按 E 或点上方按钮互动，按 R 回书桌。</p><p><b>桌前</b>　点亮显示器，打开可以拖动和缩放的工作桌面。墙上图纸、桌面键盘和左侧论文各是一款独立工具。三维模式下拖动环视，滚轮或双指缩放，按住右键拖动平移。按 R 回正视角。点「布置」或按 B 挪动咖啡、键盘、鼠标、台灯、论文、唱片机和猫窝。松手自动保存。插画模式在手机上可左右滑动。</p><p>按 C 打开取景器，拍下当前 3D 画面。按空格拍照，Esc 退出。打开「应用」里的「计算机练习桌面」可从一份示例开始。按 Ctrl + K 查找桌面内容。</p><p>点击窗景更换地点，点击台灯调节亮度和天气。点唱片机播放音乐，点音箱混合环境声。点击咖啡杯开始专注，猫咪也可以摸一摸。</p><p>按 H 隐藏标记，再次点击恢复。按 F 进入全屏。</p>`:
+  `<p>拖动空白处平移，滚轮或双指捏合缩放。双击空白处新建笔记。拖动标题栏移动窗口，拉右下角调节尺寸，双击标题栏重命名。</p><p>点击两个窗口各自的链条，建立或取消连线。点底部比例让所有窗口回到视野。点左上角的桌面名称切换、备份或导入工作区。按 Ctrl + K 在所有工作区查找内容。</p><p>用顶栏文件夹管理各工作区的文件，点风景图标更换壁纸。笔记支持 Markdown 分栏预览，文字和代码也可以封入时间胶囊。代码和 PDF 窗口上方可进入练习或阅读。点清单任务旁的时钟，按任务计时。</p><p>内容和附件保留在本机浏览器。清除浏览器数据会导致记录丢失，请为重要文字及时下载副本。终端是桌面操作用的模拟环境。</p>`);
 }
 function hide(value){
  clean=value;document.body.classList.toggle('clean',clean);$('room').inert=clean;
@@ -141,7 +141,7 @@ document.addEventListener('click',e=>{
   if(d.minutes)changeDuration(+d.minutes);
 });
 document.addEventListener('keydown',e=>{
- if(e.target.matches('input,textarea,[contenteditable=true]')||$('panel').open||e.ctrlKey||e.metaKey||e.repeat)return;
+ if(e.target.matches('input,textarea,[contenteditable=true]')||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.repeat)return;
  if(e.key==='Escape'&&!isRoom)actions.room();
  else if(e.code==='KeyH'&&isRoom)actions.hide();
  else if(e.code==='KeyF')actions.full();

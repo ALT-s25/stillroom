@@ -11,7 +11,10 @@ const Sessions=(()=>{
  function finish(){
    const done={at:focus.end,seconds:focus.duration,goal:focus.goal||'自由专注',task:focus.task};
    const data=rounds();
-   if(!data.some(r=>r.at===done.at)) write('rounds',[done,...data].slice(0,1000));
+   if(!data.some(r=>r.at===done.at)){
+     write('rounds',[done,...data].slice(0,1000));
+     Home.grow(done.at);
+   }
    delete focus.task;
  }
  function confirmChange(title,onConfirm){

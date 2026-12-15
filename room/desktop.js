@@ -214,7 +214,7 @@
           ? c.type === "pdf"
             ? ".pdf"
             : c.ext || ".png"
-          : ".txt");
+          : c.type === "note" ? ".md" : ".txt");
     document.body.append(a);
     a.click();
     a.remove();
@@ -315,6 +315,12 @@
     el.className = "window " + c.type;
     el.dataset.id = c.id;
     el.innerHTML = `<div class="grip">${icon(glyph(c.type))}<span title="双击重命名">${esc(c.title)}</span>${c.type==="code"?button("practice","用 Typora Wars 练习","keyboard"):c.type==="pdf"?button("reader","在 PaperSpace 阅读","paper"):""}${button("rename", "重命名", "pen")}${button("download", "下载副本", "save")}${button("wire", "连接或断开窗口")}${button("remove", "删除窗口", "close")}</div><div class="body"></div><div class="resize" title="拖动调整尺寸"></div>`;
+    const tools = el.querySelector(".grip span");
+    if (c.type === "note" || c.type === "code") {
+      tools.insertAdjacentHTML("afterend",
+        (c.type === "note" ? button("markdown","Markdown 编辑与预览","eye") : "") +
+        button("capsule","寄给未来的自己","mailDesk"));
+    }
     if (c.sample) el.classList.add("sample");
     el.style.zIndex = ++level;
     geometry(c, el);
@@ -450,6 +456,22 @@
     view();
     save();
   }
+  // Keep the remembered pan/zoom until the desktop changes between phone and desktop layouts.
+  function resizeDesktop(){
+    const w=viewport.clientWidth;
+    if(!ready||!w||desk.hidden)return;
+    const before=b.viewportWidth;
+    b.viewportWidth=w;
+    if(before&&(before<660)!==(w<660)&&b.items.length){
+      if(w<660){
+        const origin=(before/2-b.x)/b.z;
+        const nearest=b.items.reduce((a,c)=>Math.abs(a.x+a.w/2-origin)<=Math.abs(c.x+c.w/2-origin)?a:c);
+        reveal(nearest);
+      }else fit();
+    }
+    if(before!==w)save();
+  }
+  new ResizeObserver(resizeDesktop).observe(viewport);
   function add(type, props = {}, pos = null, target = b) {
     const c = item(type, 0, 0, props.title || labels[type], props);
     if (viewport.clientWidth < 620)
@@ -635,6 +657,8 @@
     linked = null;
     cards.replaceChildren();
     b.items.forEach(mount);
+    workbench.paint();
+    resizeDesktop();
     stage();
     view();
     persist();
@@ -661,29 +685,46 @@
       box(c.id).querySelector(".grip span").textContent = v;
     });
   }
-  function erase(c) {
-    b.trash.push({ c, edges: b.edges.filter((e) => e.includes(c.id)) });
-    if (b.trash.length > 12) forget(b.trash.shift().c);
-    b.items = b.items.filter((i) => i !== c);
-    b.edges = b.edges.filter((e) => !e.includes(c.id));
-    box(c.id).remove();
-    linked = null;
-    stage();
-    toast("已删除窗口，可在底部工具栏撤销");
+  function erase(c, board = b, quiet = false) {
+    board.trash.push({ c, edges: board.edges.filter((e) => e.includes(c.id)) });
+    if (board.trash.length > 12) forget(board.trash.shift().c);
+    board.items = board.items.filter((i) => i !== c);
+    board.edges = board.edges.filter((e) => !e.includes(c.id));
+    if (board === b) {
+      box(c.id)?.remove();
+      linked = null;
+      stage();
+      if(board.wallpaper===c.id)workbench.paint();
+    }
+    persist();
+    if(!quiet)toast("已移入最近删除，可在底部工具栏撤销");
+  }
+  function restore(board, index, open = false) {
+    const [t] = board.trash.splice(index, 1);
+    if (!t) return;
+    board.items.push(t.c);
+    for (const edge of t.edges) {
+      const missing=edge.find(id=>!board.items.some(c=>c.id===id));
+      if(!missing)board.edges.push(edge);
+      else board.trash.find(row=>row.c.id===missing)?.edges.push(edge);
+    }
+    if (board === b) {
+      mount(t.c);
+      stage();
+      if(board.wallpaper===t.c.id)workbench.paint();
+      if(open)reveal(t.c);
+    }
+    persist();
   }
   function undo() {
-    const t = b.trash.pop();
-    if (!t) return;
-    b.items.push(t.c);
-    mount(t.c);
-    b.edges.push(...t.edges.filter((e) => e.every((id) => get(id))));
-    stage();
-    reveal(t.c);
+    restore(b, -1, true);
   }
   cards.onclick = async(e) => {
     const op = e.target.closest("[data-op]")?.dataset.op;
     if (!op) return;
     const c = get(e.target.closest(".window").dataset.id);
+    if (op === "markdown") return workbench.markdown(c);
+    if (op === "capsule") return workbench.send(c);
     if(op==="practice"){
       const input=box(c.id).querySelector("textarea");
       const snippet=c.text.slice(input.selectionStart,input.selectionEnd)||c.text;
@@ -840,7 +881,7 @@
             );
           if (
             !code &&
-            !/^(?:md|txt|csv|log)$/.test(ext) &&
+            !/^(?:md|markdown|txt|csv|log)$/.test(ext) &&
             !f.type.startsWith("text/")
           )
             throw Error("支持图片、PDF、文本与代码文件");
@@ -968,6 +1009,24 @@
     draw();input.focus()
   }
   actions.search=search;
+  const workbench=StillroomWorkbench({
+    state, active:()=>b, labels, glyph, asset, erase, restore, locate, download, persist,
+    update(c){
+      const el=box(c.id);
+      if(el){
+        el.querySelector(".grip span").textContent=c.title;
+        if(c.type==="note")el.querySelector("textarea").value=c.text;
+      }
+      save();
+    },
+    create(){
+      const c=add("note",{title:"未命名.md",w:450,h:322});
+      return c;
+    },
+    importFiles,
+  });
+  actions.finder=workbench.finder;
+  actions.wallpaper=workbench.wallpaper;
   actions.workshops=()=>Workshops.gallery(plan=>{
     if($('desktop').hidden)actions.desktop();
     const next=sheet(plan.title);let n=2;

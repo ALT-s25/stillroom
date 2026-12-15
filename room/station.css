@@ -1,0 +1,74 @@
+#panel[data-page=station]{width:min(650px,95vw);background:#191715}
+#panel[data-page=station] .modalTop{padding-bottom:18px}
+#receiver{border-radius:14px;padding:15px 24px 23px;color:#dac6a8;background:repeating-linear-gradient(0deg,#fff1,transparent 1px,transparent 3px),linear-gradient(120deg,#5d5143,#392e24 65%,#4d4033);box-shadow:inset 0 1px 2px #c7ac85,inset 0 -3px 4px #0e0b07,0 6px 12px #080604;border:1px solid #0e0c09}
+.fmPlate,.fmConsole,.fmBottom,.fmTop,.fmOptions,.fmHelp{display:flex;align-items:center;justify-content:space-between}
+.fmPlate{font:12px Plex,monospace;letter-spacing:2px;margin-bottom:12px;text-shadow:0 1px #201507}
+.fmPlate b{font:750 13px Manrope,sans-serif;letter-spacing:3.6px}
+.fmPlate i{font-style:normal}
+.fmGlass{padding:18px 20px 11px;background:linear-gradient(120deg,#fff1,transparent 51%),radial-gradient(ellipse at 30% 55%,#332213,#16110d 84%);border:4px solid #211b15;border-radius:8px;box-shadow:inset 0 3px 11px #050403,0 1px 1px #c0aa8d,0 -1px 1px #000;color:#e3a560}
+.isPlaying .fmGlass{color:#ffbe69;text-shadow:0 0 12px #f28a2f9c;background:linear-gradient(120deg,#fff1,transparent 45%),radial-gradient(ellipse at 33% 55%,#4a2d0e,#1d130b 87%)}
+.fmTop{gap:16px}
+.fmReadout{width:50%;min-width:0}
+#fmNumber{font:clamp(35px,8vw,60px)/1 Plex,monospace;letter-spacing:-.06em}
+#fmUnits{margin-left:9px;font:14px Plex}
+#fmSong{display:block;margin:7px 0 0 3px;font-size:15px;letter-spacing:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fmScope{width:42%;min-width:0;text-align:right}
+.fmScope small{font:11px Plex;letter-spacing:2px}
+#fmWave{display:block;width:100%;margin-top:8px;background:linear-gradient(#d893401c 1px,transparent 1px),linear-gradient(90deg,#d893401c 1px,transparent 1px);background-size:5% 25%;border-right:1px solid #d893401c;border-bottom:1px solid #d893401c}
+#fmBand{position:relative;margin:19px -5px 0;cursor:ew-resize;touch-action:none}
+#fmBand svg{display:block;width:100%;border-top:1px solid #ffaa5c55}
+#fmBand path{stroke:currentColor}
+#fmBand text{font:12px Plex;text-anchor:middle;fill:currentColor}
+#fmNeedle{position:absolute;height:87%;top:-9px;width:2px;background:#ff7941;box-shadow:0 0 6px #ff5a14;pointer-events:none}
+#fmNeedle:after{content:'';position:absolute;left:-4px;top:-3px;border:5px solid transparent;border-top:8px solid #ff7941}
+.isAux #fmBand{opacity:.42}
+.fmConsole{margin-top:23px;gap:26px}
+.fmLeft{flex:1;min-width:0}
+.fmKeys{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:5px;border-radius:7px;background:#13100e;box-shadow:0 1px 1px #ada591}
+.fmKeys button{flex-direction:column;gap:1px;border-radius:4px;background:linear-gradient(#f6ecd6,#e1d3b6 84%,#ece1c7);box-shadow:inset 0 1px 0 white,inset 0 -4px 1px #8f8168;color:#36291c;height:60px;padding-bottom:4px;position:relative}
+.fmKeys button:hover{filter:brightness(1.09)}
+.fmKeys button[aria-pressed=true]{background:linear-gradient(#c4aa7f,#efd7ad);box-shadow:inset 0 4px 6px #50391d9e,inset 0 -2px 1px #87765c;padding:4px 0 0}
+.fmKeys button[aria-pressed=true]:before{content:'';position:absolute;top:3px;width:20px;height:3px;background:#ff8125;box-shadow:0 0 6px #fa953d}
+.fmKeys b{font:17px Plex}
+.fmKeys span{font-size:11px}
+.fmBottom{gap:10px;margin-top:16px}
+#fmPower{height:39px;padding:0 14px;min-width:82px;gap:6px;color:#ffe0ac;background:linear-gradient(#3a3530,#221d18);box-shadow:0 0 0 2px #19140f,inset 0 1px 2px #bfaa82,0 3px 2px #16120d;border-radius:5px}
+#fmPower .ic,#fmMute .ic,.fmOptions .ic{width:16px;height:16px}
+#fmMute{min-width:27px;height:34px}
+#fmVol{min-width:0;cursor:pointer}
+#fmLevel{font:13px Plex;min-width:4ch;text-align:right}
+.fmTuning{text-align:center;width:22%;flex:none}
+.fmTuning small{display:block;margin-top:9px}
+#fmKnob{margin:auto;width:89%;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(#483720 0deg,#edd6aa 2deg,#513c23 4deg);box-shadow:0 0 0 5px #1c1813,0 8px 8px #16100bdf;cursor:grab;position:relative;touch-action:none}
+#fmKnob:active{cursor:grabbing}
+#fmKnob:before{content:'';position:absolute;inset:5px;border-radius:50%;background:repeating-radial-gradient(#0000 0px,#664b2924 1px,transparent 2px),conic-gradient(#d6b581,#fcecc8,#a9834b,#f2cf99,#ffefca,#886338,#d6b581);border:1px solid #e6cd9e}
+#fmKnob i{position:absolute;inset:0;transform:rotate(var(--angle))}
+#fmKnob i:after{content:'';position:absolute;top:7%;height:28%;width:4px;border-radius:2px;background:#3d301d;left:calc(50% - 2px)}
+.fmOptions{margin:19px 0 9px;gap:16px;justify-content:flex-start}
+.fmOptions button{font-size:13px;gap:6px;padding:8px 0}
+.fmOptions button:hover,.fmHelp button{color:var(--accent)}
+#panel .fmOptions label{margin:0 0 0 auto;flex-wrap:nowrap}
+#panel #fmSleep{width:auto;padding:7px 6px;font-size:13px;cursor:pointer}
+#panel #fmFile{display:none}
+.fmHelp{font-size:12px;color:#b1a99f;flex-wrap:wrap;gap:6px}
+@media(max-width:540px){
+ #panel[data-page=station] .inside{padding:0 12px 18px}
+ #receiver{padding:12px}
+ .fmPlate{font-size:10px;letter-spacing:1px}
+ .fmPlate b{font-size:11px;letter-spacing:2px}
+ .fmGlass{padding:13px 10px 6px}
+ #fmUnits{margin-left:4px;font-size:10px}
+ #fmSong{font-size:13px}
+ .fmScope small{font-size:9px;letter-spacing:1px}
+ .fmConsole{gap:12px;margin-top:16px}
+ .fmKeys{gap:3px;padding:3px}
+ .fmKeys b{font-size:13px}
+ .fmKeys span{font-size:9px}
+ .fmKeys button{height:52px}
+ .fmBottom{gap:4px;margin-top:10px}
+ #fmPower{min-width:34px;font-size:0;padding:0;gap:0;height:32px}
+ .fmOptions{gap:10px}
+ .fmOptions button,#panel #fmSleep{font-size:12px}
+ .fmOptions label .ic{display:none}
+ #fmBand svg{min-height:28px}
+}

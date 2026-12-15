@@ -24,6 +24,7 @@ export function studio(desk){
    box(brass,3.36*s,-.53-y*.55,1.763,.38,.038,.129,.01);
   }
  }
+ const shellStart=desk.children.length;
  box(dark,0,-2.68,1,19,.25,19);
  box(aged,0,-1.35,-2.09,17,3,.28);
  box(wood,0,.166,-1.693,11.5,.108,.85,.016);
@@ -33,6 +34,7 @@ export function studio(desk){
    box(dark,sign*5.32,.5,2,.21,9,8.1);
    box(frame,sign*5.2,.9,-1.94,.28,7,.27);
  }
+ const shell=desk.children.slice(shellStart);
  box(aged,-4.11,1.76,-2.27,3.59,5.8,.49);
  box(dark,.48,4.32,-2.09,10.4,1.38,.24);
  for(let x of [-2.3,1.79,4.86]){
@@ -118,6 +120,6 @@ export function studio(desk){
    const a=geo(new T.PlaneGeometry(w,d),sh,x,h,z);
    a.rotation.x=-Math.PI/2;a.castShadow=false;shades.push(a);
  }
- return {scenery,outside,draft,top,shades};
+ return {scenery,outside,draft,top,shades,shell,grain};
 }
 

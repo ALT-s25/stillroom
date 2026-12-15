@@ -1,0 +1,18 @@
+#panel[data-page=orange]{width:min(440px,94vw)}
+.orangeProfile{margin:8px 0 16px;display:flex;align-items:center;gap:14px;padding:8px 15px 11px;background:#28221f;border-radius:12px}
+.orangeProfile>svg{width:39%;max-width:131px}
+.orangeProfile>div{display:grid;justify-items:start;gap:7px;min-width:0}
+.orangeProfile small{font-size:15px;line-height:1.55;color:#f7d8b7}
+#orangeFind{font-size:13px;color:var(--muted);gap:2px;min-height:32px}
+#orangeFind .ic{width:15px;height:15px}
+#orangeFind:hover{color:var(--cream)}
+#panel .orangeMemo{font-size:13px;color:var(--muted)}
+.orangeActs{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.orangeActs button{grid-column:span 2;min-height:42px;border-radius:8px;background:#292624}
+.orangeActs button:nth-child(-n+2){grid-column:span 3}
+.orangeActs button:first-child{background:var(--cream);color:var(--dark)}
+.orangeActs button:hover{background:#463c33;color:var(--accent)}
+#panel label.orangeFree{padding-top:16px;border-top:1px solid #ffffff19;margin:22px 0 7px;color:var(--cream);font-size:14px}
+#panel .orangeFree #orangeFree{padding:0;margin:0;width:19px;height:19px;accent-color:#eeb883;cursor:pointer}
+.orangeDesc{font-size:12px;color:var(--muted);display:block;line-height:1.75}
+@media(max-width:400px){.orangeProfile{gap:9px;padding:6px 12px}.orangeProfile small{font-size:14px}.orangeActs button{min-height:44px}}

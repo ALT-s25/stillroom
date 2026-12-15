@@ -12,7 +12,7 @@
    <button id="aspect" title="切换照片比例">原幅</button>
  </div>
  <div class="lensBottom"><div class="lenses">
-  ${[['desk','全景'],['shelf','阅读角'],['sky','窗边'],['record','唱片'],['keyboard','键盘'],['cat','橘子'],['mine','收藏']].map(([k,t])=>`<button data-lens="${k}">${t}</button>`).join('')}
+  ${[['plan','全屋'],['desk','书桌'],['shelf','书架'],['sky','窗边'],['record','唱片'],['keyboard','键盘'],['cat','橘子'],['mine','收藏']].map(([k,t])=>`<button data-lens="${k}">${t}</button>`).join('')}
  </div><button id="shutter" aria-label="拍照" title="拍照 · 空格"></button></div>
  </div>`);
  function frame(){
@@ -58,6 +58,16 @@
      <div class="modalEnd"><button id="shootAgain">重拍</button><button id="savePic">${icon('save')} 下载</button><button class="wide" id="pinPic">${icon('desk')} 放到桌面</button></div>`,'picture');
      $('shot').onload=e=>{if($('dimensions'))$('dimensions').textContent=e.target.naturalWidth+' × '+e.target.naturalHeight};
      $('shootAgain').onclick=dismiss;
+     const albumButton=document.createElement('button');
+     albumButton.id='putAlbum';albumButton.className='summaryRow';
+     albumButton.innerHTML=icon('camera')+' 收进客厅相册 '+icon('run');
+     $('pinPic').parentElement.after(albumButton);
+     albumButton.onclick=async()=>{
+       albumButton.disabled=true;
+       if(await window.StillAlbum.add(blob,scenes[place][1]+' · '+climates[weather][1])){
+         albumButton.textContent='已存入客厅相册';
+       }else albumButton.disabled=false;
+     };
      $('savePic').onclick=()=>saveBlob(file,file.name);
      $('pinPic').onclick=()=>{dismiss();close();window.deskTools.photo(file)};
    }catch(e){toast('照片未能生成，请稍后再试')}finally{pending=false}
@@ -67,7 +77,7 @@
  window.addEventListener('hashchange',close);
  document.addEventListener('keydown',e=>{
    if(!framing||$('panel').open)return;
-   if(['KeyH','KeyB','KeyC','KeyK','Escape','Space'].includes(e.code)){
+   if(['KeyH','KeyB','KeyC','KeyK','KeyM','KeyE','KeyG','KeyR','Escape','Space'].includes(e.code)){
     e.preventDefault();e.stopImmediatePropagation();
     if(e.repeat)return;
     if(e.code==='Escape'||e.code==='KeyC')close();

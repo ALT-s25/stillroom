@@ -96,10 +96,12 @@ export function pet(T, desk) {
     piping.add(new T.TorusGeometry(r,w,7,100).rotateX(Math.PI/2).scale(1,1,.701).translate(0,y,0),col);
   }
   piping.build();
-  const body=mesh(cat,new T.SphereGeometry(1,52,34),coat(false));
+  // The bedding stays wherever the owner put it. Only this subtree walks away.
+  const actor=group(cat,'Orange tabby');
+  const body=mesh(actor,new T.SphereGeometry(1,52,34),coat(false));
   body.position.set(.069,.435,-.047);body.rotation.z=.098;
   body.rotation.y=.18;
-  const head=group(cat,'Chin',-.235,.472,.168);
+  const head=group(actor,'Chin',-.235,.472,.168);
   const cranium=mesh(head,new T.SphereGeometry(1,52,34),coat(true));
   cranium.scale.set(.302,.248,.237);
   // The outer ear is a tapered hollow shell. A smaller inner patch follows its bend.
@@ -158,7 +160,7 @@ export function pet(T, desk) {
   mouth.ball(0x713322,0,-.11,.247,.031,.024,.011);
   mouth.ball(0xed8079,0,-.117,.257,.023,.016,.005);
   const meow=mouth.build();
-  const eyes=[];
+  const eyes=[],irises=[];
   for(const d of [-1,1]){
     function lid(happy){
       const pts=[];
@@ -172,12 +174,24 @@ export function pet(T, desk) {
     const closed=lid(false);
     closed.morphAttributes.position=[lid(true).attributes.position];
     eyes.push(mesh(head,closed,new T.MeshBasicMaterial({color:0x3d201b})));
+    const eye=group(head,'Amber eye',d*.12,.008,.218);
+    eye.rotation.y=d*.335;
+    const iris=batch(eye);
+    iris.ball(0x482211,0,.002,0,.060,.061,.018);
+    iris.ball(0xd3a040,0,-.003,.005,.054,.053,.019);
+    iris.ball(0x261813,-d*.005,0,.014,.036,.048,.015);
+    iris.ball(0xfffff8,-.012,.02,.030,.012,.012,.004);
+    iris.ball(0xffefcf,.013,-.009,.030,.004,.004,.003);
+    const lens=iris.build();
+    lens.material=new T.MeshBasicMaterial({vertexColors:true});
+    irises.push(eye);
+    eye.visible=false;
   }
 
 
   const paws=[];
   for(const [x,z] of [[-.359,.305],[-.133,.333]]){
-    const paw=group(cat,'Paw',x,.239,z);paws.push(paw);
+    const paw=group(actor,'Paw',x,.239,z);paws.push(paw);
     const toes=batch(paw);
     toes.ball(0xe8944f,0,.031,-.07,.094,.068,.124);
     toes.ball(0xffdfb3,0,.005,.011,.101,.054,.098);
@@ -190,7 +204,7 @@ export function pet(T, desk) {
     paw.rotation.y=-.23;toes.build();
   }
   // One continuous narrowing striped tail, curling around the front paws.
-  const tailRoot=group(cat,'Tail',.419,.297,-.12);
+  const tailRoot=group(actor,'Tail',.419,.297,-.12);
   const spline=new T.CatmullRomCurve3([
     vec(0,0,0),vec(.106,.001,.114),vec(.136,.001,.227),
     vec(.064,-.009,.33),vec(-.089,-.011,.416),vec(-.29,-.023,.47),vec(-.48,-.028,.506)
@@ -247,6 +261,7 @@ export function pet(T, desk) {
     tailRoot.rotation.y=.016*sin(t*1.29)+.076*pleased*sin(motion*4.6);
   }
   tick(0);
+  tick.rig={actor,body,head,ears,eyes,irises,paws,tailRoot,tailGeo,fur};
   return {cat,tick,stroke};
 }
 
