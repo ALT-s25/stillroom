@@ -117,8 +117,9 @@
     find = (id) => doc.nodes.find((n) => n.id === id),
     key = (e) => e.a + "-" + e.b,
     edge = (k) => doc.edges.find((e) => key(e) === k),
-    out = (id) => doc.edges.filter((e) => e.a === id),
-    stored = "bp.graph.1";
+    out = (id) => doc.edges.filter((e) => e.a === id);
+  let stored = "bp.graph.1";
+  const forked=()=>stored.startsWith("bp.fork.");
   const fmt = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 1 }),
     pct = (n) => fmt(n * 100) + "%",
     rate = (n) => (n > 0 && n < 0.1 ? "<0.1" : fmt(n));
@@ -131,7 +132,7 @@
   function save() {
     try {
       localStorage.setItem(stored, JSON.stringify(doc));
-      $("saveState").textContent = "已保存到本机";
+      $("saveState").textContent = forked()?"副本已保存":"已保存到本机";
     } catch {
       $("saveState").textContent = "仅本次有效，请导出";
     }
@@ -201,7 +202,7 @@
         : loss > 0.00001
           ? "每秒约有 " +
             esc(rate(loss)) +
-            " 个请求未完成，请检查过载节点或未连接的入口。"
+              " 个请求未完成，请检查离线、过载或未连接的入口。"
           : list[0]
             ? "负载最高的是" +
               esc(list[0].name) +
@@ -213,7 +214,7 @@
       ["完成吞吐", rate(model.success), "QPS"],
       ["平均延迟", model.success ? fmt(model.latency) : "—", "ms"],
       ["预计月费", "¥" + fmt(model.cost)],
-    ])}</section><section><h3>节点负载</h3>${list.map((n) => `<button class="load" data-pick="${n.id}"><span class="row"><span class="ellipsis">${esc(n.name)}</span><em class="${n.load > 1 ? "bad" : ""}">${pct(n.load)}</em></span><div class="track ${n.load > 1 ? "hot" : ""}"><b style="width:${100 * Math.min(n.load, 1)}%"></b></div></button>`).join("")}<p class="hint">${tip}</p></section>`;
+    ])}</section><section><h3>节点负载</h3>${list.map((n) => `<button class="load" data-pick="${n.id}"><span class="row"><span class="ellipsis">${esc(n.name)}</span><em class="${n.offline||n.load > 1 ? "bad" : ""}">${n.offline?"已下线":pct(n.load)}</em></span><div class="track ${n.load > 1 ? "hot" : ""}"><b style="width:${n.offline?0:100 * Math.min(n.load, 1)}%"></b></div></button>`).join("")}<p class="hint">${tip}</p></section>`;
     $("flow").textContent = fmt(doc.traffic);
   }
   function panel() {
@@ -249,8 +250,8 @@
             ["流入请求", rate(m.input), "QPS"],
             ...(!source(n)
               ? [
-                  ["负载", pct(m.load)],
-                  ["处理延迟", m.input ? fmt(m.lat) : "—", "ms"],
+                    ["负载", n.offline?"离线":pct(m.load)],
+                    ["处理延迟", m.output ? fmt(m.lat) : "—", "ms"],
                 ]
               : []),
           ],
@@ -260,7 +261,8 @@
           field("实例数量", "count", 50, 1) +
           field("单实例容量（QPS）", "cap", 100000, 1) +
           field("基础延迟（ms）", "delay", 1000) +
-          field("单实例月费（元）", "fee", 50000);
+            field("单实例月费（元）", "fee", 50000) +
+            button("toggleStatus", n.offline?"恢复上线":"模拟下线", "lab", "wide secondary");
       text +=
         "<section><h3>下游连接</h3>" +
         out(n.id)
@@ -448,6 +450,14 @@
   }
   let imported;
   const actions = {
+    toggleStatus(){
+      const node=find(selected);
+      if(!node||source(node))return;
+      checkpoint();
+      if(node.offline)delete node.offline;
+      else node.offline=true;
+      redraw();save();
+    },
     templates() {
       const templates = blueprintTemplates(make, example);
       modal(
@@ -575,7 +585,7 @@
     imported = d;
     modal(
       t,
-      "<p>将替换当前画布和本机保存的内容。替换后仍可撤销。</p><footer>" +
+        (forked()?"<p>将替换当前实验副本，原始工作区不变。替换后仍可撤销。</p><footer>":"<p>将替换当前画布和本机保存的内容。替换后仍可撤销。</p><footer>") +
         button("close", "取消") +
         button("accept", "替换画布", "", "primary") +
         "</footer>",
@@ -848,6 +858,7 @@
         cap: n.cap,
         delay: n.delay,
         fee: n.fee,
+          ...(n.offline===true&&!source(n)?{offline:true}:{}),
       };
     });
     const edges = data.edges.map((e) => {
@@ -888,7 +899,7 @@
         );
       const cap = start ? Infinity : n.cap * n.count;
       m.load = m.input / cap;
-      m.output = n.id === failed ? 0 : Math.min(cap, m.input);
+      m.output = n.offline||n.id === failed ? 0 : Math.min(cap, m.input);
       m.lat = start ? 0 : n.delay / (1 - Math.min(0.95, m.load));
       const elapsed = m.input ? m.ms / m.input + m.lat : 0;
       if (!start) cost += n.count * n.fee;
@@ -912,7 +923,7 @@
       clients,
     };
   }
-  const baselineKey = "bp.baseline.1";
+  let baselineKey = "bp.baseline.1";
   let baseline = null,
     savedBaseline = false;
   try {
@@ -940,14 +951,35 @@
       if (source(n)) continue;
       const share = unit.map.get(n.id).input;
       if (!share) continue;
-      if (n.id === failed) return 0;
+      if (n.offline||n.id === failed) return 0;
       limit = Math.min(limit, (n.cap * n.count) / share);
     }
     return Math.floor(limit + 1e-9);
   }
   if (window.parent !== window && window.name === "stillroom.tool") {
     window.addEventListener("message", e=>{
-      if(e.source===window.parent && e.data?.kind==="stillroom.lab")openLab();
+      const localFile=location.protocol==="file:"&&(e.origin==="null"||e.origin==="file://");
+      if(e.source!==window.parent||(!localFile&&e.origin!==location.origin))return;
+      if(e.data?.kind==="stillroom.lab")openLab();
+      if(e.data?.kind!=="stillroom.labcopy"||forked())return;
+      const {id,plan,original}=e.data;
+      if(typeof id!=="string"||!/^[a-z0-9-]{8,48}$/.test(id))return;
+      // Each lab owns an editable project and baseline. Neither is allowed to write
+      // into the regular Blueprint project or the immutable server-room snapshot.
+      try{
+        const copy=validate(plan),base=validate(original);
+        stored="bp.fork."+id;baselineKey="bp.forkbase."+id;
+        let previous,reference;
+        try{
+          previous=localStorage.getItem(stored);reference=localStorage.getItem(baselineKey);
+        }catch{}
+        doc=previous?validate(JSON.parse(previous)):copy;
+        baseline=reference?validate(JSON.parse(reference)):base;
+        savedBaseline=!!reference;
+        undo.length=redo.length=0;
+        commit();fit();
+        notice(previous?"继续编辑实验副本，原图保持不变":"已打开独立实验副本，原图保持不变");
+      }catch{notice("无法读取实验副本，请返回机房检查图纸。")}
     });
     window.parent.postMessage("stillroom.blueprint.ready","*");
   }
@@ -1080,6 +1112,7 @@
         original = simulate(base),
         goal = +target.value / 100;
       deploying = validate(test);
+      deploying.nodes.forEach(n=>delete n.offline);
       const plan = simulate(deploying, null, goal);
       all("[data-factor]").forEach((b) =>
         b.setAttribute(
@@ -1133,6 +1166,8 @@
       let issue;
       if (!trial.clients) issue = "请先在画布添加网页或移动客户端。";
       else if (!traffic) issue = "入口流量为零。提高流量后再查看瓶颈。";
+      else if (doc.nodes.some(n=>n.offline))
+        issue="有组件已下线，当前结果包含离线影响。方案按所有组件恢复在线计算。";
       else if (failed)
         issue =
           esc(find(failed).name) +
@@ -1164,10 +1199,10 @@
         }
         ${capped ? '<p class="bad">有组件已达 50 实例上限，无法满足目标。请提高单实例容量。</p>' : ""}`;
       $("trial").disabled = traffic === doc.traffic;
-      $("deploy").disabled = !revised.length;
+      $("deploy").disabled = !revised.length&&!doc.nodes.some(n=>n.offline);
       $("deploy").innerHTML =
         icon("next") +
-        (traffic === doc.traffic ? "应用扩容" : "应用流量与扩容");
+        (doc.nodes.some(n=>n.offline)?"恢复在线并应用方案":traffic === doc.traffic ? "应用扩容" : "应用流量与扩容");
     }
     reference();
     refresh();
@@ -1384,11 +1419,11 @@
     $("nodes").innerHTML = doc.nodes
       .map((n) => {
         const m = model.map.get(n.id),
-          status = m.load > 1 ? "#c04718" : "#175cc7",
+          status = n.offline||m.load > 1 ? "#c04718" : "#175cc7",
           name = Array.from(n.name);
-        return `<g class="node ${selected === n.id || pending === n.id ? "selected" : ""}" transform="translate(${visual(n).x} ${visual(n).y})" data-node="${n.id}" role="button" tabindex="0"><title>${esc(n.name)} · ${source(n) ? "流量入口" : "负载 " + pct(m.load)}</title><rect class="glow" x="-78" y="-80" width="156" height="178" rx="12"/>${devices(n.type).replace("<svg ", '<svg x="-72" y="-78" width="144" height="132" ')}
+        return `<g class="node ${selected === n.id || pending === n.id ? "selected" : ""}" transform="translate(${visual(n).x} ${visual(n).y})" data-node="${n.id}" role="button" tabindex="0"><title>${esc(n.name)} · ${source(n) ? "流量入口" : n.offline?"已下线":"负载 " + pct(m.load)}</title><rect class="glow" x="-78" y="-80" width="156" height="178" rx="12"/>${devices(n.type).replace("<svg ", '<svg x="-72" y="-78" width="144" height="132" ')}
  <text class="label" text-anchor="middle" y="66">${esc(name.length > 8 ? name.slice(0, 7).join("") + "…" : n.name)}</text>
- <text class="value" text-anchor="middle" y="86">${esc(rate(m.input))} QPS</text>
+ <text class="value" text-anchor="middle" y="86">${n.offline?"已下线":esc(rate(m.input))+" QPS"}</text>
  ${!source(n) && n.count > 1 ? `<rect x="25" y="-53" width="37" height="22" rx="6" fill="#e6edf7" stroke="#aac3de"/><text x="43.5" y="-37" text-anchor="middle" fill="#204979" font-weight="600" font-size="13">×${n.count}</text>` : ""}
  ${m.load > 1 ? '<circle cx="-43" cy="-42" r="11" fill="#c04718"/><text fill="white" text-anchor="middle" x="-43" y="-37">!</text>' : ""}
  <g class="port" data-port="${n.id}"><circle cx="68" cy="18" r="15" fill="transparent"/><circle cx="68" cy="18" r="8" fill="white" stroke="${status}" stroke-width="2"/><path d="M64 18h8M68 14v8" stroke="${status}" stroke-width="1.5"/></g></g>`;
@@ -1397,7 +1432,7 @@
     $("counts").textContent =
       doc.nodes.length + " 个组件 · " + doc.edges.length + " 条连接";
     $("project").innerHTML =
-      '<span class="ellipsis">' + esc(doc.title) + "</span>" + icon("down");
+        '<span class="ellipsis">' + (forked()?"副本 · ":"") + esc(doc.title) + "</span>" + icon("down");
     $("play").innerHTML =
       icon(running ? "pause" : "play") +
       "<span>" +

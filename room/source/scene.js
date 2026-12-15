@@ -1,3 +1,4 @@
+import {tactile} from './tactile.js';
 import * as T from 'three';
 import {computer} from './computer.js';
 import {laptop} from './laptop.js';
@@ -13,6 +14,7 @@ import {house} from './house.js';
 import {roam} from './roam.js';
 
 import {walkway} from './path.js';
+import {atmosphere} from './atmosphere.js';
 import {city} from './city.js';
 import {rackView} from './racks.js';
 import {companion} from './companion.js';
@@ -123,15 +125,18 @@ window.buildRoom=function({canvas,pins,pose,hint,act,readState,save,read,notify=
    pose.removeAttribute('data-moved');pose.querySelector('span').textContent='拖动环视 · 滚轮缩放';
  }
  const apartment=house(scene,grain,shell,outside);
+ const device=tactile(camera,canvas,apartment.devices);
  const paths=walkway(apartment.blocks),{decor}=apartment,urban=city(scene,apartment,outside);
- const locals=[[-15.98,.51,-.63,0xff9947,5.75],[-13.65,2.52,10,0xffb662,7],[-8.23,1.67,7.85,0xffb156,6.8],[.25,2.52,11.8,0xffbc76,7.5],[10.78,.41,9.54,0xff9b54,6.4],[-8.88,.94,.96,0xffaf63,5.37]].map(([x,y,z,tint,r])=>{
+ const air=atmosphere({T,scene,desk,apartment,grain,screen,spot,renderer});
+ let floor=0,take=null,override=null;
+ const locals=[[-15.98,.51,-.63,0xff9947,5.75],[-13.65,2.52,10,0xffb662,7],[-8.23,1.67,7.85,0xffb156,6.8],[-8.3,1.53,18.44,0xffbc76,7.5],[10.78,.41,9.54,0xff9b54,6.4],[-8.88,.94,.96,0xffaf63,5.37]].map(([x,y,z,tint,r])=>{
    const light=new T.PointLight(tint,0,r,1.64);scene.add(light);light.position.set(x,y,z);return light;
  });
  let dayPhase=0,nightPhase=0,prevHour=-1;
  let look='',deskFov=45;
- const tour=roam({camera,house:apartment,canvas,hint,pins,reset,act,desk,bindings,notify:(mode,where)=>{
+ const tour=roam({camera,house:apartment,canvas,hint,pins,reset,act,desk,bindings,notify:(mode,where,level)=>{
    if(mode==='desk'){camera.fov=deskFov;camera.near=.05;camera.far=70;camera.updateProjectionMatrix();lastCam=''}
-   notify(mode,where);
+   notify(mode,where,level);
  }});
  reset(true);tour.select(initial);
  function moved(){
@@ -170,7 +175,7 @@ window.buildRoom=function({canvas,pins,pose,hint,act,readState,save,read,notify=
    }
  }
  function hit(e){
-  if(framing)return;
+  if(framing||take||override)return;
   cursor.set(e.clientX/w*2-1,1-e.clientY/h*2);ray.setFromCamera(cursor,camera);
   if(decor.editing)return decor.pick(ray)?{evt:'move',title:'按住拖动家具'}:null;
   if(tour.mode!=='desk')return tour.handle(ray);
@@ -181,12 +186,12 @@ window.buildRoom=function({canvas,pins,pose,hint,act,readState,save,read,notify=
   if(roomLayout.editing&&o===friend.body)o=cat;
   let rec=bindings.get(o);
   if(roomLayout.editing)return roomLayout.items.has(o)?{obj:o,title:'拖动'+roomLayout.items.get(o).label,evt:'drag'}:undefined;
-  return rec;
+  return rec?{...rec,point:results[0].point}:null;
  }
  const pointers=new Map();let prevPinch=0,travel=0,panMode=false;
  const gap=()=>{const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
  canvas.oncontextmenu=e=>e.preventDefault();
- canvas.onpointerdown=e=>{
+ canvas.onpointerdown=e=>{if(device.active)return device.down(e);
    hint.hidden=true;canvas.setPointerCapture(e.pointerId);
    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
    if(pointers.size>1){decor.finish();roomLayout.finish();prevPinch=gap();travel=50;return}
@@ -204,7 +209,7 @@ window.buildRoom=function({canvas,pins,pose,hint,act,readState,save,read,notify=
   to.r=r;moved();
  }
  let hoverTime=0;
- canvas.onpointermove=e=>{
+ canvas.onpointermove=e=>{if(device.active)return device.move(e);
    const a=pointers.get(e.pointerId);
    if(!a){
     if(performance.now()-hoverTime<46)return;
@@ -240,19 +245,19 @@ window.buildRoom=function({canvas,pins,pose,hint,act,readState,save,read,notify=
    }
    moved();
  };
- canvas.onpointerup=e=>{
+ canvas.onpointerup=e=>{if(device.active)return device.up(e);
    pointers.delete(e.pointerId);canvas.style.cursor='grab';
    if(decor.editing){decor.finish();return}
    if(roomLayout.editing){roomLayout.finish();return}
    if(travel<7&&!panMode&&performance.now()-downTime<950&&!pointers.size){
      const item=hit(e);
      if(item?.go){hint.hidden=true;item.go();return}
-     if(item?.evt)act(item.evt);
+     if(item?.evt)act(item.evt,item.point);
    }
  };
- canvas.onpointercancel=e=>{decor.finish();roomLayout.finish();travel=999;pointers.delete(e.pointerId)};
+ canvas.onpointercancel=e=>{if(device.active)return device.up(e);decor.finish();roomLayout.finish();travel=999;pointers.delete(e.pointerId)};
  canvas.onpointerleave=()=>hint.hidden=true;
- canvas.onwheel=e=>{e.preventDefault();hint.hidden=true;zoom(Math.exp(clamp(e.deltaY*(e.deltaMode===1?.037:.00127),-.32,.32)),e.clientX,e.clientY)};
+ canvas.onwheel=e=>{e.preventDefault();if(device.active)return;hint.hidden=true;zoom(Math.exp(clamp(e.deltaY*(e.deltaMode===1?.037:.00127),-.32,.32)),e.clientX,e.clientY)};
  // Windborne leaves, rain and snow occupy the volume between the sill and the skyline.
  const seeds=Array.from({length:900},()=>[rnd()*15-6,rnd()*5,-2.21-rnd()*2.7,rnd()]);
  let weatherParts;
@@ -322,20 +327,29 @@ window.buildRoom=function({canvas,pins,pose,hint,act,readState,save,read,notify=
   frame=requestAnimationFrame(draw);
   if(w!==canvas.clientWidth||h!==canvas.clientHeight)resize();
   if(!w||!h)return;
-  let s=readState(),dt=Math.min(.09,(ms-prevTime)*.001);
-  if(dt<.029&&!pointers.size&&!tour.moving&&Object.keys(to).every(k=>to[k]===cam[k]))return;
+  let s={...readState(),...override,floor:apartment.levels.level},dt=Math.min(.09,(ms-prevTime)*.001);
+  const obscured=document.getElementById('panel')?.open;
+  if(!take&&!document.body.classList.contains('climbing')&&dt<(obscured?.075:.029)&&!pointers.size&&!tour.moving&&Object.keys(to).every(k=>to[k]===cam[k]))return;
   prevTime=ms;
   keyboardStyle(s.keyboard);
   const mode=tour.mode,whole=mode!=='desk';
   if(!whole&&(s.place!==prevPlace||mode!==look))scenery(s.place);
   apartment.set(mode,s);
-  if(s.place!==prevPlace||prevLight!==s.light||mode!==look||s.clockHour!==prevHour){
-   prevHour=s.clockHour;
+  desk.visible=s.floor===1||s.floor===2;
+  desk.position.y=s.floor===2?-8.8:0;desk.position.z=s.floor===2?-15:0;
+  if(s.place!==prevPlace||s.floor!==floor||prevLight!==s.light||mode!==look||s.clockHour!==prevHour){
+   floor=s.floor;prevHour=s.clockHour;
    illuminate(s.place,s.light,s.clockHour,whole);
    if(whole){
     hemi.intensity*=1.16;fill.intensity*=1.19;rim.intensity*=.82;
     hemi.groundColor.setHex(0xa98278).lerp(new T.Color(0x736886),nightPhase);
    }else hemi.groundColor.setHex(0xf8af78);
+   if(floor!==1){
+     for(const l of locals)l.intensity=0;
+     wash.intensity=back.intensity=0;
+     hemi.intensity*=floor<0?.68:1.22;fill.intensity*=1.27;rim.intensity*=floor===4?1:.62;
+     if(floor<0){hemi.color.setHex(0xbcd7ff);fill.color.setHex(0xc9e1ff);rim.color.setHex(0x96b5ed)}
+   }
    {
     look=mode;
     if(whole){rim.position.set(9.3,17,-5.5);rim.target.position.set(-1.5,0,6)}
@@ -350,6 +364,7 @@ window.buildRoom=function({canvas,pins,pose,hint,act,readState,save,read,notify=
    }
   }
   urban(ms*.001,mode,s,dayPhase,nightPhase);
+  air(ms*.001,mode,s,dayPhase,nightPhase);
   if(s.weather!==prevWeather)setWeather(s.weather);
   prevWeather=s.weather;prevLight=s.light;prevPlace=s.place;
   refresh(s.time,s.date);
@@ -358,14 +373,65 @@ window.buildRoom=function({canvas,pins,pose,hint,act,readState,save,read,notify=
   if(whole){tour.tick(dt);apartment.tick(ms*.001,s)}else placeCamera();
   if(s.play)disc.rotation.y-=3.49*dt;
   friend.update(ms*.001,dt,mode,s,decor.pieces.couch,paths);breathe(ms*.001);blow(ms*.001,s.weather);
+  if(weatherParts)weatherParts.visible=s.floor===1;
+  if(take){
+    const v=take,u=Math.min(1,(ms-v.at)/v.duration),k=u*u*(3-2*u);
+    camera.position.lerpVectors(v.pos,v.end,k);camera.quaternion.slerpQuaternions(v.rot,v.face,k);
+    camera.fov=T.MathUtils.lerp(v.angle,v.fov,k);
+    camera.updateProjectionMatrix();camera.updateMatrixWorld();
+    if(u>=1)stopTake();
+  }
+  device.frame(ms,dt);
   renderer.render(scene,camera);
+ }
+ function stopTake(){
+   if(!take)return;
+   const old=take;take=null;lastCam='';camera.fov=old.angle;camera.updateProjectionMatrix();
+   document.body.classList.remove('approaching');old.done();
+ }
+ function approach(action,point,done){
+   if(!active||take||framing||decor.editing||roomLayout.editing){done();return}
+   const pos=camera.position.clone(),rot=camera.quaternion.clone();
+   const deskView=action==='desktop'&&floor===1&&tour.mode!=='plan';
+   const p=deskView?screen.getWorldPosition(new V()):point?.clone();
+   if(!p){done();return}
+   const normal=pos.clone().sub(p),range=normal.length();
+   const end=deskView?p.clone().add(new V(0,.05,2.31)):p.clone().addScaledVector(normal,tour.mode==='plan'?.68:.67);
+   const twin=camera.clone();twin.position.copy(end);twin.lookAt(p);
+   const angle=camera.fov;
+   take={at:performance.now(),duration:deskView?560:390,pos,rot,end,face:twin.quaternion.clone(),angle,fov:deskView?33:angle*.79,done};
+   document.body.classList.add('approaching');
+ }
+ const getView=()=>tour.mode==='desk'?{...to}:tour.current();
+ function thumbnail(){
+   if(!active||!w||!h)return '';
+   const c=document.createElement('canvas');c.width=660;c.height=420;
+   renderer.render(scene,camera);
+   const ratio=Math.min(c.width/canvas.width,c.height/canvas.height);
+   const ctx=c.getContext('2d');ctx.fillStyle='#141322';ctx.fillRect(0,0,c.width,c.height);
+   const width=canvas.width*ratio,height=canvas.height*ratio;
+   ctx.drawImage(canvas,(c.width-width)*.5,(c.height-height)*.5,width,height);
+   return c.toDataURL('image/jpeg',.72);
+ }
+ function snapshot(){
+   const s=readState();
+   return {view:getView(),layout:roomLayout.snapshot(),arrangement:decor.snapshot(),
+     state:{place:s.place,weather:s.weather,light:s.light,clockHour:s.clockHour,finish:s.finish,drink:s.drink,
+     growth:s.growth,keyboard:s.keyboard,time:s.time,date:s.date}};
+ }
+ function recall(data,preview){
+   override=preview?data.state:null;
+   roomLayout.showPositions(data.layout);decor.preview(data.arrangement);
+   const view=data.view;
+   if(view?.kind)tour.select(view);else {tour.select('desk');if(view)pickView(view)}
+   renderer.shadowMap.needsUpdate=true;
  }
  function show(on){
   tour.clear();
-  active=on;cancelAnimationFrame(frame);
+  active=on;if(!on){device.exit();stopTake()}cancelAnimationFrame(frame);
   if(on){resize();prevTime=-500;draw(performance.now())}
  }
  document.addEventListener('visibilitychange',()=>show(active));
- return {show,design:cmd=>{decor.command(cmd);renderer.shadowMap.needsUpdate=true},reset:()=>tour.select('desk'),edit,restore,picture,pickView,visit:tour.select,stick:tour.stick,current:()=>tour.mode==='desk'?{...to}:tour.current(),frame:v=>{framing=v;hint.hidden=true;tour.clear()}};
+ return {show,ascend:tour.ascend,inspect:id=>{tour.clear();hint.hidden=true;device.enter(id)},approach,thumbnail,snapshot,recall,design:cmd=>{decor.command(cmd);renderer.shadowMap.needsUpdate=true},reset:()=>tour.select('desk'),edit,restore,picture,pickView,visit:tour.select,stick:tour.stick,current:()=>tour.mode==='desk'?{...to}:tour.current(),frame:v=>{framing=v;hint.hidden=true;tour.clear()}};
 };
 

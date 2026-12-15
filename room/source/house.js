@@ -1,12 +1,14 @@
 import * as T from 'three';
 import {canvasMap,rnd} from './materials.js';
 import {furniture,bake} from './furniture.js';
+import {getSky} from './sky.js';
+import {floors} from './staircase.js';
 import {west} from './west.js';
 import {east} from './east.js';
 import {lounge} from './lounge.js';
 
 import {prepareInterior} from './interior.js';
-import {exhibits} from './exhibits.js';
+import {atrium} from './atrium.js';
 export const floorY=-2.555;
 function boards(stone){
  const w=stone?1024:2048,h=1536;
@@ -55,8 +57,6 @@ function architecture(k){
  const structural=(...a)=>{const o=box(root,...a);o.castShadow=false;return o};
  structural(dark,-1.55,-.42,6,31.16,.78,16.53,.075);
  structural(trim,-1.55,-.81,6,30.84,.15,16.22,.06);
- structural(oak,-1.55,-.34,14.19,31.1,.61,.19,.025);
- structural(bronze,-1.55,-.08,14.292,31.04,.023,.01);
  for(const [x,width,out] of [[-5.675,22.45,false],[9.675,8.25,true]]){
   const m=mat(0xffffff,{map:boards(out),roughness:.71});
   if(!out)k.floor=m;
@@ -112,18 +112,8 @@ function architecture(k){
  // A warm pool on the floor under each lamp.
  for(const [x,z,w,d] of [[-10,9,2,10],[-5,1,2,4],[-14,5.1,6,.6],[0,0,10,4],[-8,-.7,7,2]])shadow(root,x,.013,z,w,d,.61);
  const farSide=group(root);farSide.userData.live=true;
- const end=(...a)=>{let o=box(farSide,...a);o.castShadow=false;return o};
- end(plum,-5.7,7.48,6,22.6,.32,16.3);
- end(dark,-5.7,3.65,14.13,22.6,7.35,.26);
- for(let i=-16.75;i<5.52;i+=.46)end(i>-.01&&i<3.2?oak:dark,i,3.6,13.965,.03,7.25,.083);
- for(let i=-16.8;i<5.6;i+=3.7)end(trim,i,7.31,6,.145,.25,16);
- for(let i of [-13.25,-7.33,.1]){
-   cyl(farSide,bronze,i,7.21,7,.85,.85,.1,34);
-   const lamp=new T.MeshBasicMaterial({color:0xffdfa5});
-   cyl(farSide,lamp,i,7.09,7,.74,.8,.17,34);glow(farSide,i,6.95,7,0xffca7b,3,.23);
- }
- const gallery=exhibits(k,farSide);
- for(let i=-3;i<4;i++)end(oak,-12.8+i*.75,2,13.71,.72,4,.41);
+ const gallery=atrium(k,farSide);
+ bake(farSide);
  return {farSide,gallery};
 }
 
@@ -134,6 +124,7 @@ export function house(scene,grain,shell,outside){
  const westTick=west(kit),pieces=lounge(kit),eastTick=east(kit);
  const decor=prepareInterior(kit,pieces,blocks,floorY);
  const ticks=[westTick,eastTick].filter(fn=>typeof fn==='function');
+ const levels=floors(scene,grain,kit,blocks);
  bake(root);
  const backdrop=canvasMap(640,400,(c,w,h)=>{
    const g=c.createRadialGradient(306,215,48,306,216,358);
@@ -141,39 +132,45 @@ export function house(scene,grain,shell,outside){
  });
  const panel=new T.Mesh(new T.PlaneGeometry(7.43,3.47),new T.MeshBasicMaterial());
  panel.position.set(1.36,1.96,-2.23);kit.tag(panel,'scenes');scene.add(panel);
- const sky=new T.Mesh(new T.CylinderGeometry(32,32,58,80,1,true),new T.MeshBasicMaterial({side:T.BackSide}));
- sky.position.set(-2,1.5,5);scene.add(sky);
- const edge=new T.Mesh(new T.CircleGeometry(35,64),new T.MeshBasicMaterial({color:0x222239}));edge.rotation.x=-Math.PI/2;edge.position.y=-10;scene.add(edge);
+ const sky=new T.Mesh(new T.CylinderGeometry(65,65,104,96,1,true),new T.MeshBasicMaterial({side:T.BackSide}));
+ const vista=new T.Mesh(new T.PlaneGeometry(18,8.72),new T.MeshBasicMaterial({side:T.DoubleSide}));
+ vista.position.set(-17.15,floorY+4.37,23);vista.rotation.y=Math.PI*.5;vista.userData.pass=true;scene.add(vista);
+ const sideVista=new T.Mesh(new T.PlaneGeometry(5.53,8.72),new T.MeshBasicMaterial());
+ sideVista.position.set(16.35,floorY+4.37,13.85);sideVista.userData.pass=true;scene.add(sideVista);
+ kit.skyDome=sky;sky.position.set(0,2,0);scene.add(sky);
+ const edge=new T.Mesh(new T.CircleGeometry(67,72),new T.MeshBasicMaterial({color:0x222239}));edge.rotation.x=-Math.PI/2;edge.position.y=-49;scene.add(edge);
  const oldBG=scene.background,loaded=[],panos=[];
  function map(i){
   if(!loaded[i]){
-    const tex=new T.TextureLoader().load(window.SKIES[i]);tex.colorSpace=T.SRGBColorSpace;
+    const tex=getSky(i);tex.colorSpace=T.SRGBColorSpace;
     loaded[i]=tex;
   }
   return loaded[i]
  }
- let prev=-1,style='';
+ let prev=-1,style='',lastLevel=0;
  function set(mode,s){
   decor.finishColor(s.finish);
   kit.dial.color.setHex(s.station>=0?0xffeb78:0xb95b32);kit.seal.color.setHex(s.letter?0xffdf84:0xc07451);
-  if(mode!==style){
+  if(mode!==style||lastLevel!==levels.level){
+   lastLevel=levels.level;
    style=mode;
    const whole=style!=='desk',open=style==='plan';
    shell.forEach(o=>o.visible=!whole);
-   outside.visible=!whole;root.visible=whole;panel.visible=open;sky.visible=edge.visible=farSide.visible=style==='walk';
-   scene.background=open?backdrop:oldBG;
+   outside.visible=!whole;levels.display(style);vista.visible=sideVista.visible=panel.visible=open;sky.visible=edge.visible=style==='walk'&&lastLevel>0;farSide.visible=style==='walk'&&(lastLevel===1||lastLevel===2);
+   if(lastLevel<0)scene.background=new T.Color(0x14171e);
+   if(lastLevel>0)scene.background=open?backdrop:oldBG;
 
   }
   if(s.place!==prev){
    prev=s.place;
    if(!panos[prev]){
-    const m=map(prev).clone();m.wrapS=T.MirroredRepeatWrapping;m.repeat.set(-2,1.27);m.offset.set(1.458,-.115);
+    const m=getSky(prev);m.wrapS=T.MirroredRepeatWrapping;m.repeat.set(-2,1);m.offset.set(1.458,0);
     panos[prev]=m;
    }
-   sky.material.map=panos[prev];panel.material.map=map(prev);
+   sky.material.map=panos[prev];panel.material.map=map(prev);vista.material.map=map(prev);sideVista.material.map=map(prev);vista.material.needsUpdate=sideVista.material.needsUpdate=true;
    sky.material.needsUpdate=panel.material.needsUpdate=true;
   }
  }
  root.updateMatrixWorld(true);
- return {root,blocks,panel,sky,bedWindow:kit.bedWindow,decor,set,tick:(t,s)=>{if(farSide.visible)gallery?.(t,s);for(const fn of ticks)fn(t,s)}};
+ return {root,devices:kit,levels,blocks,panel,sky,bedWindow:kit.bedWindow,decor,set,tick:(t,s)=>{levels.tick(t,s);if(levels.level>2||levels.level<0)return;gallery?.(t,s);for(const fn of ticks)fn(t,s)}};
 }

@@ -175,6 +175,7 @@ export function east(kit) {
   const soil=mat(0x31231b), leafMaterial=mat(0xffffff,{
     vertexColors:true,side:T.DoubleSide,roughness:.66,emissive:0x0b0803
   });
+  leafMaterial.name='Glasshouse foliage';
   const bands=canvasMap(256,128,(c,w,h)=>{
     c.fillStyle='#e9dfcb'; c.fillRect(0,0,w,h);
     for(let i=0;i<2800;i++){

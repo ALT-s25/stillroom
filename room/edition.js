@@ -11,7 +11,7 @@ const Edition=(()=>{
  Object.assign(paths,icons);
  const tools=[['museum','作品博物馆','museum'],['server','私人机房','server'],['desktop','虚拟电脑','desk'],['companion','橘子','pet'],['radio','深夜电台','radio'],['capsule','时间胶囊','capsule']];
  const links=()=>`<div class="places">${tools.map(([id,n,g])=>`<button data-act="${id}" class="goApp">${icon(g)}${n}${id==='capsule'&&window.Capsules?.ready?'<small class="mailReady">可拆信</small>':''}</button>`).join('')}</div>
-  ${!$('three').hidden&&isRoom?`<button class="summaryRow" id="seeWall" data-act="seeWall">${icon('museum')} 到作品墙前 ${icon('run')}</button>`:''}`;
+  ${!$('three').hidden&&isRoom?`<button class="summaryRow" id="seeWall" data-act="seeWall">${icon('museum')} 到一楼作品墙前 ${icon('run')}</button>`:''}`;
  actions.seeWall=()=>{dismiss();window.visitRoom('gallery')};
  $('three').insertAdjacentHTML('beforeend','<button id="phoneTime" data-act="hours"><span>STILLROOM</span><strong></strong><small></small></button>');
  let settings=read('hours',{auto:true,minutes:1080});
@@ -25,7 +25,7 @@ const Edition=(()=>{
    const labelTime=timerStr(mins);
    $('phoneTime').querySelector('strong').textContent=labelTime;
    $('phoneTime').querySelector('small').textContent=(settings.auto?now.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'short'}):'预览')+'　·　'+label;
-   $('nowTime').innerHTML=icon(h>=19||h<5?'moon':'sun')+`<b>${labelTime}</b>`;
+   $('nowTime').innerHTML=icon(h>=19||h<5?'moon':'sun')+`<b>${settings.auto?labelTime:label+' · 预览'}</b>`;
    $('nowTime').title=(settings.auto?'当地时间':'预览时间')+' · '+label+' · T';
    if($('clockHours')){
     $('clockHours').textContent=labelTime;$('timeText').textContent=label;$('hoursSlider').value=mins;

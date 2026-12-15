@@ -2,7 +2,7 @@ const Home=(()=>{
  const items=[
   ['bed','卧室','明日便签','bed'],['library','阅读角','书架与笔记','paper'],['desk','窗边书桌','坐回书桌','desk'],['scope','露台','提交星图','stars'],
   ['coffee','厨房','做杯饮料','cup'],['lab','开发台','私人机房','term'],['sofa','客厅','沙发与相册','sofa'],['garden','玻璃花房','照料薄荷','leaf'],
-  ['gallery','展廊','作品馆','museum'],['receiver','客厅','深夜电台','radio'],['archiveChest','卧室','时间胶囊','capsule'],['album','相册','翻看照片','camera'],['planet','行星仪','潮汐档案','orbit'],['deskSeat','书桌','坐回书桌','desk']
+  ['court','枫树水院','照料薄荷','leaf'],['dining','长桌餐厅','做杯饮料','cup'],['foyer','玄关','记忆建筑','memories'],['gallery','展廊','作品馆','museum'],['receiver','客厅','深夜电台','radio'],['archiveChest','卧室','时间胶囊','capsule'],['album','相册','翻看照片','camera'],['planet','行星仪','潮汐档案','orbit'],['deskSeat','书桌','坐回书桌','desk']
  ];
  Object.assign(paths,{
   bed:'M3 6v15m0-4h18v4M4 11h6v5m0-6h8a3 3 0 0 1 3 3v4M6 8h1',
@@ -52,11 +52,13 @@ const Home=(()=>{
  const demo=(id,title,sub,glyph)=>ext('https://alt-s25.github.io/'+id,title,sub+' · 在线演示',glyph);
  const repo=(id,title,sub,glyph)=>ext('https://github.com/ALT-s25/'+id,title,sub+' · GitHub 说明',glyph);
  const sheet=(name,body,id='lounge')=>modal(name,body,id);
+ actions.court=()=>actions.garden();actions.dining=()=>actions.coffee();actions.foyer=()=>actions.memories();
  actions.atlas=()=>{
+  if(window.Building.level!==1)return actions.floors();
   const fav=items.slice(0,8);
   sheet('房间导览',`<div id="roomPlan">${fav.map(([id,n,cap,g])=>`<button data-dest="${id}" class="${id===placeKey?'chosen':''}">${icon(g)}<strong>${n}</strong><small>${cap}</small></button>`).join('')}</div>
-   ${Edition.links()}<button class="summaryRow" data-act="help">${icon('help')} 走动、拍照与快捷键 ${icon('run')}</button>`,'atlas');
-  all('[data-dest]').forEach(b=>b.onclick=()=>go(b.dataset.dest));
+   ${Building.destinations()}${Building.links()}${Edition.links()}<button class="summaryRow" data-act="help">${icon('help')} 走动、拍照与快捷键 ${icon('run')}</button>`,'atlas');
+  Building.bindViews();all('[data-dest]').forEach(b=>b.onclick=()=>go(b.dataset.dest));
  };
  actions.library=()=>sheet('阅读角',quick('papersDoor','PaperSpace','打开文献与复习卡','paper')+
     demo('zhixu-showcase/#map','知序','用对话分支读一篇笔记','link')+
@@ -72,7 +74,7 @@ const Home=(()=>{
     repo('repo-lens','RepoLens','Python 依赖分析','search')+
     repo('port-pilot','PortPilot','本机端口查询','desk')+
     repo('env-doctor','EnvDoctor','检查开发环境','check'));
- actions.sofa=()=>sheet('沙发时间',quick('radio','深夜电台','转动调谐旋钮，找一个适合此刻的频道','radio')+quick('album','客厅相册','回看拍下的房间，也可以给照片题字','camera')+
+ actions.sofa=()=>sheet('沙发时间',quick('radio','深夜电台','转动调谐旋钮，找一个适合此刻的频道','radio')+quick('radioClose','走到收音机前','直接转动茶几上的旋钮','radio')+quick('album','客厅相册','回看拍下的房间，也可以给照片题字','camera')+
     quick('mix','选一张唱片','把音乐和窗外的天气混在一起','wave')+
     quick('breakTime','靠一会儿','坐在沙发上看窗外的天色','sofa'));
  actions.breakTime=()=>go('rest');
@@ -83,7 +85,7 @@ const Home=(()=>{
  actions.receiver=()=>actions.radio();actions.archiveChest=()=>actions.capsule();actions.gallery=()=>actions.museum();
  for(let i=0;i<4;i++)actions['scene'+i]=()=>setScene(i);
  actions.bed=()=>{
-  sheet('明日便签',`${quick("capsule","时间胶囊","给未来的你写一封信","capsule")}<form id="bedForm"><div class="slip"><div>${icon('pen')} 留给下次坐回书桌的我</div>
+  sheet('明日便签',`${quick("capsule","时间胶囊","给未来的你写一封信","capsule")}${quick("chestClose","打开床边木匣","看看留给未来的信","capsule")}<form id="bedForm"><div class="slip"><div>${icon('pen')} 留给下次坐回书桌的我</div>
    <textarea maxlength="160" placeholder="明天从哪一步开始？" aria-label="下一步">${esc(state.note)}</textarea></div>
    <div class="modalEnd"><button type="button" id="forget">清空</button><button class="wide">放在床头</button></div></form>
    ${state.note?quick('startNote','带回书桌','将便签前 64 字用作专注目标','timer'):''}`,'bednote');
@@ -127,7 +129,7 @@ const Home=(()=>{
    ${quick('goGarden','到花房看看','看看薄荷的长势','leaf')}`,'coffee');
   all('[data-pour]').forEach(b=>b.onclick=()=>{
 
-    state.drink=b.dataset.pour;save();go('desk');toast(blends[state.drink]+'已放上书桌。')
+    state.drink=b.dataset.pour;save();window.MemoryHouse?.log('life',blends[state.drink],{detail:'带回书桌'});go('desk');toast(blends[state.drink]+'已放上书桌。')
   });
  };
  const stick=$('stick'),knob=stick.firstElementChild;

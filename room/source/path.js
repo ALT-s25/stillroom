@@ -1,6 +1,6 @@
 // Locomotion on the main hardwood floor. The loft steps and jumps are animated separately.
 export function walkway(blocks){
- const clear=(x,z,r=.22)=>x>=-16.5&&x<5.24&&z>-1.6&&z<13.66&&!blocks.some(([a,b,c,d])=>x>a-r&&x<c+r&&z>b-r&&z<d+r);
+ const clear=(x,z,r=.22)=>x>=-16.5&&x<5.24&&z>-1.6&&z<30.7&&!blocks.some(([a,b,c,d])=>x>a-r&&x<c+r&&z>b-r&&z<d+r);
  function open(a,b,r=.22){
    const dx=b[0]-a[0],dz=b[1]-a[1],steps=Math.ceil(Math.hypot(dx,dz)*9);
    for(let i=1;i<=steps;i++)if(!clear(a[0]+dx*i/steps,a[1]+dz*i/steps,r))return false;

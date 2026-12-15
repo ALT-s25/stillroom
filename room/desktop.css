@@ -312,6 +312,21 @@
 .note textarea::placeholder {
   color: #836844;
 }
+.studyJournal .body{display:flex;flex-direction:column;gap:9px}
+.studyJournal textarea{min-height:0;flex:1}
+.study-links{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;line-height:1.4;padding-bottom:10px;border-bottom:1px solid #48260b24}
+.study-links a,.study-links button{color:#664322;gap:3px;white-space:nowrap}
+.study-links .ic{height:13px;width:13px}
+.study-links a:hover,.study-links button:hover{text-decoration:underline;text-underline-offset:3px}
+.study-links [data-act=server]{margin-left:auto}
+#desktop .study-links button{padding:5px 9px;background:#3016090d;border-radius:6px}
+#desktop .task [data-plan]{opacity:.75}
+#desktop .task:has(input:checked) [data-plan]{opacity:0}
+#desktop .task:hover [data-plan]{opacity:1}
+@media(max-width:660px){
+  .study-links{gap:7px;font-size:12px}
+  #desktop .study-links button{padding:4px}
+}
 .window.code {
   background: #222328;
 }

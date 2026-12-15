@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#100f0e">
-<title>Stillroom · 我的工作室</title>
+<title>Stillroom · 记忆建筑</title>
 <link rel="icon" href="room/mark.svg">
 <link rel="stylesheet" href="room/site.css"><link rel="stylesheet" href="room/desktop.css"><link rel="stylesheet" href="room/extras.css">
 <link rel="stylesheet" href="room/life.css">
+<link rel="stylesheet" href="room/building.css"><link rel="stylesheet" href="room/memories.css">
 <link rel="stylesheet" href="room/edition.css"><link rel="stylesheet" href="room/workbench.css"><link rel="stylesheet" href="room/station.css"><link rel="stylesheet" href="room/capsule.css">
 <link rel="stylesheet" href="room/museum.css"><link rel="stylesheet" href="room/server.css"><link rel="stylesheet" href="room/cat.css"><link rel="stylesheet" href="room/album.css">
 </head>
@@ -15,15 +16,15 @@
 <main id="room" aria-label="虚拟房间">
 <div id="three" hidden>
  <canvas id="space" aria-label="可旋转的工作室，拖动查看，滚轮缩放"></canvas>
- <div id="houseNav"><button id="atlas" data-act="atlas" title="房间导览 · M"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg><span>房间导览</span></button><button id="nearby" hidden></button></div>
+ <div id="houseNav"><button id="levelBrowser" data-act="floors" aria-label="楼层" title="去其他楼层 · L"><b>1F</b></button><button id="atlas" data-act="atlas" title="房间导览 · M"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg><span>房间导览</span></button><button id="nearby" hidden></button></div>
  <div id="stick" aria-label="拖动摇杆行走"><i></i></div>
- <div id="tourTip">点击家具进入房间　·　拖动环视　·　滚轮缩放</div>
+ <button id="memoryEntry" data-act="memories" title="记忆建筑 · J" aria-label="记忆建筑"></button><div id="tourTip">点击家具进入房间　·　拖动环视　·　滚轮缩放</div>
  <div id="pins"></div><div id="organize" hidden><span>拖动物件调整位置</span><button data-act="restoreDesk">还原摆放</button><button data-act="edit" class="ok">完成</button></div><div id="hint" hidden></div>
  <button id="pose" data-act="pose" title="恢复初始视角 · R"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 9V5q0-2 2-2h4m6 0h4q2 0 2 2v4m0 6v4q0 2-2 2h-4m-6 0H5q-2 0-2-2v-4"/><circle cx="12" cy="12" r="4"/></svg><span>拖动环视 · 滚轮缩放</span></button>
 </div>
-<div id="view">
+<div id="view" hidden>
  <div id="stage">
-  <img id="wall" alt="窗边的工作桌，桌上有一台电脑、机械键盘、笔记和唱片机" src="room/tokyo.png" draggable="false" fetchpriority="high">
+  <img id="wall" alt="窗边的工作桌，桌上有一台电脑、机械键盘、笔记和唱片机" draggable="false">
   <canvas id="air" aria-hidden="true" width="1672" height="941"></canvas>
   <div id="dimmer"></div>
   <button class="screen" data-act="desktop" title="打开无限桌面">
@@ -114,7 +115,8 @@
 <script src="room/workshops.js"></script>
 <script src="room/workbench.js"></script>
 <script src="room/desktop.js"></script>
-<script src="room/skies.js"></script>
+<script src="room/building.js"></script>
+<script src="room/memories.js"></script>
 <script src="room/scene.bundle.js"></script>
 <script src="room/mode.js"></script>
 <script src="room/effects.js"></script>

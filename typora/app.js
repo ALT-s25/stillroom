@@ -238,6 +238,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='r
 function finish(){
   elapsed=elapsedMs();phase='end';bad='';
   const {ms,wpm,acc}=stats();
+  if(window.parent!==window&&window.name==='stillroom.tool')parent.postMessage({kind:'stillroom.event',type:'practice',title:lang+' · '+(free()?curr()[0]:'60 秒挑战'),meta:{detail:wpm+' WPM · 准确率 '+acc+'%'}},'*');
   const first=wpm>(best()??0);
   const source=custom?{item:custom.id,title:custom.title,rev:custom.rev}:drill?{targets:drill.targets}:{};
   records.unshift({lang,mode,date:Date.now(),wpm,acc,ms,tally,miss,num:startNum,wrongCodes,...source});save();

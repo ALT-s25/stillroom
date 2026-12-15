@@ -86,18 +86,19 @@
           const items=e.target.result;
           if(items.length>=limit||used(items)+item.bytes>quota){done(false);return}
           store.add(item).onsuccess=event=>{
-            files.add(blob,event.target.result);done(true);
+            item.id=event.target.result;files.add(blob,item.id);done(true);
           };
         };
       });
       if(!saved)notice('相册最多存 36 张或 64 MB，请先下载并移除一些照片。');
       else $('albumMessage')?.remove();
+      if(saved)window.MemoryHouse?.log('photo',item.caption,{id:item.id,detail:'客厅相册'});
       return saved;
     }catch{
       notice('未能存入相册，请检查浏览器存储权限和可用空间，或直接下载照片。');return false;
     }
   }
-  window.StillAlbum={add};
+  window.StillAlbum={add,async open(key){const items=await list();const i=items.findIndex(e=>e.id===key);if(i>=0)view(items,i);else toast('这张照片已从相册移除。')}};
 
   const date=stamp=>new Date(stamp).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
   function render(body){

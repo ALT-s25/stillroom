@@ -167,7 +167,7 @@ export function companion({T,desk,cat,tick,stroke}){
     nest:[0,0,0],step:[2.7,3.54,.014],cross:[2.91,5.25,.014],rug:[.12,5.52,.014],
     playL:[-2.41,5.59,.014],playR:[2.29,5.98,.014],hall:[-7.03,5.14,.014],
     door:[-11.19,5.53,.014],base:[-13.25,5.52,.014],loft:[-13.25,3.39,1.091],
-    bed:[-13.31,.91,2.127],aisle:[2.59,8.4,.064],edge:[2.36,9.78,.064],
+    bed:[-13.31,.91,2.127],aisle:[-2,13.82,.014],edge:[2.36,9.78,.064],
     sofa:[.34,10.972,1.268]
   };
   const ground=['cross','rug','playL','playR','hall','aisle'];
@@ -195,8 +195,8 @@ export function companion({T,desk,cat,tick,stroke}){
   const status={nest:'书桌猫窝',sofa:'沙发',bed:'卧室',rug:'客厅'};
   const api=window.CatLife;
   let at='nest',want=at,move=null,turn=0,rise=0,stretch=0,rest=0,wake=0,elapsed=0,auto=9,mode='',hour=12,playing=0,cycle=0;
-  let last='nest';
-  const state=()=>({at,where:status[at]||'过道',want:status[want]||'客厅',travel:!!move||want!==at,playing:!!playing,mode,position:[body.position.x,body.position.z,body.position.y-floor],paused:!!api?.resting?.()});
+  let last='nest',level=1;
+  const state=()=>({at,where:status[at]||'过道',want:status[want]||'客厅',travel:!!move||want!==at,playing:!!playing,mode,level,position:[body.position.x,body.position.z,body.position.y-floor],paused:!!api?.resting?.()});
   function command(id){
     if(id==='stroke'){
       stroke();wake=3.12;auto=max(13,auto);return;
@@ -227,6 +227,7 @@ export function companion({T,desk,cat,tick,stroke}){
     }
     dt=Math.min(.09,Math.max(0,dt||0));
     hour=s?.clockHour??new Date().getHours();
+    level=s?.floor??1;
     const desktop=current==='desk';
     // Cushions move in layout mode. Read the actual saved coordinate every frame.
     const home=nodes.nest;
@@ -234,9 +235,11 @@ export function companion({T,desk,cat,tick,stroke}){
     nodes.step[0]=(home[0]<0?-1:1)*max(2.08,min(3.82,abs(home[0])));
     nodes.step[1]=home[0]<0?5.05:3.59;
     if(paths)nodes.step=paths.nearby(nodes.step);
+    // The camera cut doesn't move the animal. Finish the current step (or
+    // jump), then come home via the same route used in the full apartment.
     if(mode!==current&&desktop){
-      bypass=[];destination='';
-      at=want='nest';move=null;rise=activity=stretch=playing=0;turn=cat.rotation.y;auto=9;
+      playing=0;auto=9;
+      if(!api?.resting?.()){want='nest';rest=0}
     }
     if(mode!==current&&!mode)turn=cat.rotation.y;
     mode=current;
@@ -255,11 +258,7 @@ export function companion({T,desk,cat,tick,stroke}){
     }
     const from=nodes[at];
     let x=from[0],z=from[1],y=from[2],shadeY=y,air=0,arc=0,crouch=0,bow=0,pace=0;
-    if(desktop){
-      // Commands initiated from the companion sheet can switch the camera and
-      // execute on the first frame of the apartment.
-      turn=cat.rotation.y;
-    }else if(!move&&at!==want&&!rest){
+    if(!move&&at!==want&&!rest){
       if(rise<1){
         rise=min(1,rise+dt*1.91);
         stretch=1;
@@ -285,7 +284,7 @@ export function companion({T,desk,cat,tick,stroke}){
         }
       }
     }
-    if(!desktop&&move){
+    if(move){
       const leg=move,to=nodes[leg.to];
       face(leg.yaw,dt);
       const prev=leg.u;
@@ -317,7 +316,7 @@ export function companion({T,desk,cat,tick,stroke}){
           if(status[at]&&last!==at){last=at;api?.arrived?.(status[at])}
         }
       }
-    }else if(!desktop&&at===want){
+    }else if(at===want){
       stretch=0;
       if(!rest)rise=max(0,rise-dt*1.375);
       const yaw=at==='nest'?cat.rotation.y:at==='sofa'?Math.PI-.13+(couch?.rotation.y||0):at==='bed'?.25:-.31;
@@ -326,14 +325,17 @@ export function companion({T,desk,cat,tick,stroke}){
     const base=at==='nest'?cat.scale.x:1.04;
     const scale=move?lerp(base,move.to==='nest'?cat.scale.x:1.04,ease(move.u)):base;
     body.position.set(x,y+floor,z);body.rotation.y=turn;body.scale.setScalar(scale);
-    shadow.visible=!desktop&&(at!=='nest'||!!move)&&air<.6;
+    // The compact workstation has no distant furniture. Only render the
+    // final approach in that view; the full route still runs off camera.
+    body.visible=(!desktop||at==='nest'||at==='step'||move?.to==='step')&&(level===1||level===2);
+    shadow.visible=body.visible&&(at!=='nest'||!!move)&&air<.6;
     shadow.position.set(x,floor+shadeY+.012,z);
     shadow.material.opacity=.78*(1-min(1,air*1.63));
     shadow.scale.set(1.82-rise*.36,1.42+rise*.66,1);
     activity=lerp(activity,pace,min(1,dt*13));playPose=max(0,playPose-3.1*dt);
     stir=lerp(stir,wake>.4?1:0,min(1,dt*7));
     pose(t,ease(rise),activity,air,arc,bow,crouch,stir*(1-ease((wake-1.6)/.83)));
-    lure.visible=!!playing&&!desktop;
+    lure.visible=!!playing&&!desktop&&level===1;
     if(lure.visible){
       const item=nodes[want];
       lure.rotation.y=sin(t*9)*1.1;lure.position.set(item[0]+sin(t*6)*.25,floor+.19+.105*sin(t*8),item[1]+.15*cos(t*5));

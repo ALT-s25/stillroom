@@ -229,6 +229,17 @@ B.ondrop = (e) => {
   e.preventDefault();
   if (e.dataTransfer.files.length) importFiles([...e.dataTransfer.files]);
 };
+function rememberReading(id) {
+  if (window.parent!==window&&window.name==='stillroom.tool'&&doc(id)){
+    parent.postMessage({kind:'stillroom.event',type:'read',title:doc(id).name,meta:{doc:id,page:page(id),detail:'读到第 '+page(id)+' 页'}},'*');
+  }
+}
+window.addEventListener('message',e=>{
+ if(window.parent===window||e.source!==parent||window.name!=='stillroom.tool'||e.data?.kind!=='stillroom.revisit')return;
+ const id=e.data.doc;
+ if(doc(id))openDoc(id,Math.min(doc(id).len,Math.max(1,parseInt(e.data.page,10)||1)));
+ else toast('此文献已从本机书库移除');
+});
 function openDoc(id, p) {
   closed();
   lookupEnd();
@@ -238,6 +249,7 @@ function openDoc(id, p) {
   tab = 0;
   state.history = [id, ...state.history.filter((d) => d !== id)];
   if (p) state.pages[id] = p;
+  rememberReading(id);
   save();
   draw();
 }
@@ -245,6 +257,7 @@ function toPage(id, p) {
   closed();
   active = id;
   state.pages[id] = Math.min(doc(id).len, Math.max(1, parseInt(p, 10) || 1));
+  rememberReading(id);
   save();
   draw();
 }
@@ -667,6 +680,7 @@ function editor(kind, entry, selected) {
       const note = { ...original, ...v, c: Number(v.c) };
       state.notes = state.notes.filter((n) => n.id !== note.id);
       state.notes.unshift(note);
+      rememberReading(active);
       tab = kind;
       closed();
       lookupEnd();
@@ -1067,3 +1081,4 @@ window.onresize = resize;
 save();
 draw();
 document.fonts.ready.then(() => draw());
+setTimeout(()=>rememberReading(active),1400);

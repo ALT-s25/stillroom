@@ -2,6 +2,7 @@ import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {rnd,walnut,plan,canvasMap} from './materials.js';
+import {getSky} from './sky.js';
 
 export function studio(desk){
  const V=T.Vector3;
@@ -13,7 +14,8 @@ export function studio(desk){
  // Assemble the workstation from satin walnut, blackened iron and brass.
  let grain=walnut(),wood=mat(0xe0d3d7,{map:grain,bumpMap:grain,bumpScale:.022,roughness:.373});
  const dark=mat(0x704539,{map:grain}),aged=mat(0xb7866f,{map:grain}),frame=mat(0x432c28),iron=mat(0x2e2323),brass=mat(0xffbc69,{metalness:.54,roughness:.22}),beige=mat(0xc4a987);
- const top=box(wood,0,-.093,.095,8.5,.186,3.42,.037);
+ const top=box(wood.clone(),0,-.093,.095,8.5,.186,3.42,.037);
+ top.name='Walnut writing surface';
  box(aged,0,-.23,.086,8.34,.139,3.22,.02);
  box(brass,0,-.157,1.805,8.39,.008,.006);
  box(dark,0,-.98,-1.362,8.35,1.51,.12);
@@ -43,13 +45,24 @@ export function studio(desk){
    box(aged,x-.038,1.95,-1.926,.015,3.8,.023);
  }
  for(let y of [.28,3.61])box(frame,1.46,y,-2.01,7.34,.113,.176);
+ // Flush brass fittings on the centre mullion.
+ const fittings=[];
+ for(const y of [.49,1.74,3.27]){
+   fittings.push(new T.BoxGeometry(.061,.164,.019).translate(1.79,y,-1.924));
+   for(const end of [-1,1])fittings.push(new T.SphereGeometry(.009,8,5).translate(1.79,y+.061*end,-1.913));
+ }
+ fittings.push(new T.CylinderGeometry(.027,.027,.074,14).rotateX(Math.PI/2).translate(1.79,1.74,-1.878));
+ fittings.push(new T.CylinderGeometry(.017,.022,.188,14).rotateZ(.08).translate(1.795,1.656,-1.845));
+ fittings.push(new T.SphereGeometry(.024,12,7).translate(1.803,1.567,-1.845));
+ geo(mergeGeometries(fittings),brass,0,0,0);
  box(aged,1.46,3.72,-1.92,7.38,.114,.238);
  const outside=geo(new T.PlaneGeometry(64,25),new T.MeshBasicMaterial({color:0xffffff}),.99,1.09,-6);
+ outside.name='Desk skyline';
  outside.castShadow=outside.receiveShadow=false;
  const skyCache=[];
  function scenery(n){
   if(!skyCache[n]){
-   const tex=new T.TextureLoader().load(window.SKIES[n]);
+   const tex=getSky(n);
    tex.colorSpace=T.SRGBColorSpace;
    tex.repeat.set(64/15.68,25/7.84);tex.offset.set((1-tex.repeat.x)/2,(1-tex.repeat.y)/2);
    skyCache[n]=tex;

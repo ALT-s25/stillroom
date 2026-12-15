@@ -13,7 +13,8 @@ export function exhibits(kit,farSide){
   parent.add(o);o.position.set(x,y,z);return o;
  }
  for(let i=0;i<4;i++){
-  const wall=tag(group(farSide,3.32-i*3.67,4.52,13.89,Math.PI),'exhibit'+i);
+  const wall=tag(group(farSide,3.93-i*2.46,4.56,13.89,Math.PI),'exhibit'+i);
+  wall.scale.setScalar(.665);
   box(wall,walnut,0,0,.066,3.39,3.49,.192,.041);
   box(wall,brass,0,.122,.177,3.13,3.13,.052,.021);
   board(wall,canvasMap(680,680,c=>C.plate(c,i)),0,.122,.208,3.054,3.054);

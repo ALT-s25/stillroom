@@ -3,6 +3,6 @@
 *.png binary
 *.woff2 binary
 *.mp4 binary
-room/skies.js linguist-generated=true
+room/sky/*.local.js linguist-generated=true
 room/scene.bundle.js linguist-generated=true
 papers/assets/pdf.js linguist-vendored=true

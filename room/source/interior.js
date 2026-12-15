@@ -8,7 +8,7 @@ export function prepareInterior(kit,pieces,blocks,floorY){
  });
  const initial=all.map(p=>[p.x,p.z,0]);
  const snapshot=()=>all.map(({obj,turn})=>[obj.position.x,obj.position.z,turn]);
- const store=()=>{try{localStorage.setItem('stillroom.arrangement',JSON.stringify(snapshot()))}catch{update('空间不足，摆放仅本次有效')}};
+ const store=()=>{try{localStorage.setItem('stillroom.villa.layout',JSON.stringify(snapshot()))}catch{update('空间不足，摆放仅本次有效')}};
  const history=[];
  let editing=false,selected=null,drag=null,prev=-1;
  const ring=new T.Mesh(new T.RingGeometry(.975,1,80),new T.MeshBasicMaterial({transparent:true,opacity:.87,color:0xffd393,depthWrite:false,side:T.DoubleSide}));
@@ -16,16 +16,17 @@ export function prepareInterior(kit,pieces,blocks,floorY){
  const footprint=(p,x,z,r)=>{const a=r%2?p.d:p.w,b=r%2?p.w:p.d;return [x-a,z-b,x+a,z+b]};
  function valid(p,x,z,r){
    const [a,b,c,d]=footprint(p,x,z,r);
-   if(a< -9.93||c>5.33||b< -1.84||d>13.53)return false;
+   if(a< -16.61||c>13.03||b< -1.84||d>30.8||b<14&&c>5.33&&a<5.72)return false;
+   if(a< -3&&c> -14&&b<22&&d>14&&(a< -13.32||c> -3.68||b<14.68||d>21.32))return false;
    return !blocks.some(t=>t!==p.box&&a<t[2]-.075&&c>t[0]+.075&&b<t[3]-.075&&d>t[1]+.075);
  }
  function place(p,x,z,r){
     p.obj.rotation.y=p.yaw+r*Math.PI/2;p.turn=r;
-    const onMat=x>-4.41&&x<4.41&&z>6.87&&z<13.04,jute=Math.hypot(x+7.16,z-1.43)<2.2;
-    p.obj.position.set(x,jute?.063:onMat?.053:.004,z);
+    const onMat=x> -13.31&&x< -3.69&&z>14.68&&z<21.32,jute=Math.hypot(x+7.16,z-1.43)<2.2;
+    p.obj.position.set(x,jute?.063:onMat?-.486:.021,z);
     p.box.splice(0,4,...footprint(p,x,z,r));p.obj.updateWorldMatrix(true,true);
     if(p===selected){
-      ring.position.set(x,.081,z);ring.scale.set((r%2?p.d:p.w)+.24,(r%2?p.w:p.d)+.26,1);
+      ring.position.set(x,p.obj.position.y+.042,z);ring.scale.set((r%2?p.d:p.w)+.24,(r%2?p.w:p.d)+.26,1);
     }
  }
  function restore(arr){
@@ -35,12 +36,22 @@ export function prepareInterior(kit,pieces,blocks,floorY){
   }
  }
  restore(initial);
- try{restore(JSON.parse(localStorage.getItem('stillroom.arrangement')))}catch{}
+ try{
+   const saved=JSON.parse(localStorage.getItem('stillroom.villa.layout'));
+   const old=JSON.parse(localStorage.getItem('stillroom.arrangement'));
+   if(saved)restore(saved);
+   else if(Array.isArray(old)&&old.length===6){
+     // Carry offsets relative to each former anchor. Never rewrite the original layout.
+     const anchor=[[-7.02,1.36],[-.031,11.434],[0,8.321],[3.687,11.676],[-3.78,11.85],[3.805,10.341]];
+     const next=old.map(([x,z,r],i)=>[initial[i][0]+x-anchor[i][0],initial[i][1]+z-anchor[i][1],r]);
+     restore(next);
+   }
+ }catch{}
  const update=(text='')=>window.Edition.arranging(selected?.id,text);
  function mark(p){selected=p;ring.visible=!!p;if(p)place(p,p.obj.position.x,p.obj.position.z,p.turn);update()}
  function record(arr){
    if(JSON.stringify(snapshot())===JSON.stringify(arr))return;
-   history.push(arr);if(history.length>60)history.shift();store()
+   history.push(arr);if(history.length>60)history.shift();store();window.MemoryHouse?.log('design','重新摆放家具',{detail:'一楼起居室'})
  }
  function command(key){
    finish();
@@ -96,5 +107,5 @@ export function prepareInterior(kit,pieces,blocks,floorY){
    kit.fabrics.forEach((m,i)=>m.color.setHex(colors[i]));
    kit.floor.color.setHex(colors[4]);if(index===1)kit.floor.color.multiplyScalar(1.56);
  }
- return {get editing(){return editing},get moving(){return !!drag},pick,command,begin,move,finish,finishColor,pieces};
+ return {snapshot,preview:arr=>restore(arr||initial),get editing(){return editing},get moving(){return !!drag},pick,command,begin,move,finish,finishColor,pieces};
 }

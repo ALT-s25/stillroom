@@ -13,10 +13,10 @@
   if(three&&isRoom&&!model){
    try{
     model=window.buildRoom({
-     save:v=>{if(!write('layout',v))toast('浏览器未能保存本次摆放')},read:()=>read('layout',{}),
+     save:v=>{if(!write('layout',v))toast('浏览器未能保存本次摆放');else window.MemoryHouse?.log('design','整理了书桌',{detail:'窗边书桌'})},read:()=>read('layout',{}),
      canvas:$('space'),pins:$('pins'),pose,hint:$('hint'),
-     notify:Home.update,initial:location.hash==='#desk'?'desk':'plan',
-     act:action=>{if(['typora','papers','blueprint'].includes(action))launchTool(action);else actions[action]?.()},
+     notify:(mode,where,id)=>{Home.update(mode,where);Building.decorate(mode,where,id)},initial:location.hash==='#desk'?'desk':'plan',
+     act:Building.use,
      readState:()=>({place,weather,light,keyboard,time:$('monitorTime').textContent,date:$('date').textContent,play:Radio.on,...Home.state(),...Edition.state(),...window.Collection?.state()})
     });
    }catch(error){console.warn('3D',error);three=false;toast('当前设备无法开启 3D，已切换到插画。')}
@@ -26,7 +26,7 @@
   $('photo').hidden=!three;view.hidden=!three;$('view').hidden=three;
   Home.sync(three);
   model?.show(three&&isRoom);
-  if(!three)fitRoom();
+  if(!three){$('wall').src='room/'+scenes[place][0]+'.png';fitRoom()}
  }
  function toggle(on){three=on;sync();write('mode',three?'3D':'art')}
  function visit(to){
@@ -49,7 +49,7 @@
  window.studioLens=()=>three&&isRoom&&!editing?model:null;
  window.addEventListener('hashchange',sync);
  document.addEventListener('keydown',e=>{
-   if(!isRoom||!three||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.repeat||clean)return;
+   if(window.MemoryHouse?.active||document.body.classList.contains('examining')||!isRoom||!three||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.repeat||clean)return;
    if(!editing){
     if(e.code==='KeyR')actions.seat();
     if(e.code==='KeyG')actions.view3();

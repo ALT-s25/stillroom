@@ -60,46 +60,50 @@
     };
   }
   function starter() {
-    const b = sheet("灵感工作台");
+    const b = sheet("PageRank 研习室");
     const small = innerWidth < 660;
-    const a = item("note", 15, 54, "沿湖散步", {
-      text: "傍晚五点，沿着湖边走。\n\n等风停下来，拍一张云和山的倒影。带上录音笔，把岸边的水声留给下一首曲子。\n\n记得给相机换一卷胶片。",
-      w: 386,
-      h: 256,
+    const a = item("note", 0, 0, "PageRank · 转移概率", {
+      text: "A、B 的入度都是 1，排序会一样吗？\n\n从任意节点出发，以 0.85 的概率沿边移动，其余时间随机跳转。先推算第一轮，再点上方按钮验证。",
+      lesson:"rank", w: 492, h: 398,
     });
-    const pic = item("image", 508, 0, "湖畔春晨.png", {
-      sample: true,
-      w: 510,
-      h: 333,
+    const code = item("code", 550, 0, "pagerank.py", {
+      w: 481, h: 398,
+      text: `# 与左侧图使用相同的转移规则
+a = b = c = 1 / 3
+d = 0.85
+p = (1 - d) / 3
+
+for step in range(20):
+    a, b, c = (
+        p + d * c,
+        p + d * a / 2,
+        p + d * (a / 2 + b)
+    )
+    print(step + 1, a, b, c)`,
     });
-    const code = item("code", 0, 387, "palette.js", {
-      w: 485,
-      h: 256,
-      text: '// 湖边取色，留给下一次日落\nconst palette = [\n  "#F5B183", "#C37865", "#405777"\n];\n\nfunction sky(hour) {\n  return palette[hour < 18 ? 0 : 2];\n}',
+    a.pair=code.id;
+    const log = item("note", 0, 456, "研究笔记.md", {
+      studyJournal:true, w:492, h:270,
+      text:"## 图与依赖关系\n\n- 第 1 轮 A、B 的分数分别是……\n- 如果把网页换成程序模块，边应该怎样定义？\n- 如何区分一个模块的排名和它的请求量？",
     });
-    const todo = item("todo", 600, 408, "出发之前", {
-      w: 374,
-      h: 263,
+    const todo = item("todo", 550, 456, "今日研习计划", {
+      w: 481, h: 270,
       tasks: [
-        "整理湖边的照片",
-        "标记录音点位",
-        "试一遍日落配色",
-        "备份今天的素材",
-      ].map((text, i) => ({ text, done: i === 0 })),
+        "读 Brin 与 Page 论文第 2.1 节",
+        "用 Python 验证第 20 轮排名",
+        "查看 repo-lens 的模块依赖关系",
+        "在机房将流量翻倍，写一份对照报告",
+      ].map(text => ({ text, done:false })),
     });
-    b.items = [a, pic, code, todo];
-    b.edges = [
-      [a.id, pic.id],
-      [a.id, code.id],
-      [pic.id, todo.id],
-    ];
+    b.items = [a, code, log, todo];
+    b.edges = [[a.id,code.id],[a.id,log.id],[code.id,todo.id],[log.id,todo.id]];
     if (small) {
       let y = 0;
       for (const c of b.items) {
         c.x = 0;
         c.y = y;
         c.w = 365;
-        if (c.type === "image") c.h = 250;
+        c.h += 50;
         y += c.h + 52;
       }
     }
@@ -135,11 +139,32 @@
     clearTimeout(timer);
     timer = setTimeout(persist, 180);
   }
-  window.addEventListener("pagehide", () => {
-    if (ready) persist();
-  });
+  // Track only edits. Mounting a window, opening a demo or panning the canvas is silent.
+  const pendingEdits=new Map();
+  function flushEdit(c){
+    const entry=pendingEdits.get(c);if(!entry)return;
+    clearTimeout(entry.timer);pendingEdits.delete(c);
+    if(c.text===entry.before||!c.text.trim()||!window.MemoryHouse?.log)return;
+    const board=state.boards.find(d=>d.items.includes(c));
+    if(!board||failure)return;
+    try{window.MemoryHouse.log(c.type,c.title,{
+      boardId:String(board.id),itemId:String(c.id),detail:board.title,text:c.text
+    })}catch{}
+  }
+  function edit(c,text){
+    if(c.text===text)return;
+    const entry=pendingEdits.get(c)||{before:c.text};
+    c.text=text;save();clearTimeout(entry.timer);
+    entry.timer=setTimeout(()=>flushEdit(c),4000);
+    pendingEdits.set(c,entry);
+  }
+  function flushEdits(){
+    if(ready)persist();
+    for(const c of pendingEdits.keys())flushEdit(c);
+  }
+  window.addEventListener("pagehide",flushEdits);
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden && ready) persist();
+    if (document.hidden) flushEdits();
   });
   const memory = new Map(),
     urls = new Map();
@@ -319,6 +344,7 @@
     if (c.type === "note" || c.type === "code") {
       tools.insertAdjacentHTML("afterend",
         (c.type === "note" ? button("markdown","Markdown 编辑与预览","eye") : "") +
+        (c.labId ? button("lab","重开机房实验","bars") : "") +
         button("capsule","寄给未来的自己","mailDesk"));
     }
     if (c.sample) el.classList.add("sample");
@@ -360,12 +386,22 @@
         pre.innerHTML = html + esc(c.text.slice(at)) + "\n";
       };
       if(c.lesson&&!isCode)Workshops.decorate(c,el,body,()=>b.items.find(t=>t.type==="code"&&t.id===c.pair));
+      if(c.lesson==="rank"&&body.querySelector("[data-open-study]"))
+        body.querySelector("[data-open-study]").innerHTML="研读讲义 "+icon("up");
+      if(c.studyJournal&&!isCode){
+        el.classList.add("studyJournal");
+        body.insertAdjacentHTML("afterbegin",`<div class="study-links">
+          <a href="https://infolab.stanford.edu/~backrub/google.html" target="_blank" rel="noopener noreferrer" title="Brin & Page · The Anatomy of a Large-Scale Hypertextual Web Search Engine">原论文 ${icon("up")}</a>
+          <a href="https://github.com/ALT-s25/repo-lens" target="_blank" rel="noopener noreferrer" title="GitHub · ALT-s25 / repo-lens">repo-lens ${icon("up")}</a>
+          <button data-act="server">机房实验</button>
+          <button data-act="memories">记忆</button>
+        </div>`);
+      }
       ta.value = c.text;
       syntax();
       ta.oninput = () => {
-        c.text = ta.value;
+        edit(c,ta.value);
         syntax();
-        save();
       };
       if (isCode) {
         ta.onscroll = () => {
@@ -617,9 +653,14 @@
         .join("") +
         '<button class="wide" id="newBoard">' +
         icon("plus") +
-        "新建工作区</button><button data-act='workshops' class='studyInvite'>"+icon("code")+" 从计算机练习开始</button>" +
+        "新建工作区</button><button id='studyStarter' class='studyInvite'>"+icon("note")+" 新建 PageRank 研习室</button><button data-act='workshops' class='studyInvite'>"+icon("code")+" 从计算机练习开始</button>" +
         '<div class="bundleRow"><button id="backupBoard">'+icon("save")+'备份当前桌面</button><button id="loadBoard">'+icon("file")+'导入备份</button></div>',
     );
+    $("studyStarter").onclick=()=>{
+      const next=starter(),base=next.title;let suffix=2;
+      while(state.boards.some(s=>s.title===next.title))next.title=base+" "+suffix++;
+      state.boards.push(next);switchTo(next);fit(true);persist();
+    };
     $("newBoard").onclick = () =>
       field("新建工作区", "新桌面", (title) => {
         const d = sheet(title);
@@ -724,6 +765,7 @@
     if (!op) return;
     const c = get(e.target.closest(".window").dataset.id);
     if (op === "markdown") return workbench.markdown(c);
+    if (op === "lab") return window.LabBook.open(c.labId);
     if (op === "capsule") return workbench.send(c);
     if(op==="practice"){
       const input=box(c.id).querySelector("textarea");
@@ -1010,7 +1052,7 @@
   }
   actions.search=search;
   const workbench=StillroomWorkbench({
-    state, active:()=>b, labels, glyph, asset, erase, restore, locate, download, persist,
+    state, active:()=>b, labels, glyph, asset, erase, restore, locate, download, persist, edit,
     update(c){
       const el=box(c.id);
       if(el){
@@ -1027,6 +1069,28 @@
   });
   actions.finder=workbench.finder;
   actions.wallpaper=workbench.wallpaper;
+  window.StudyDesk={
+    note(title,text,options={}){
+      const entering=desk.hidden;
+      if(entering)actions.desktop();else dismiss();
+      const name=String(title||"未命名.md").slice(0,80);
+      const labId=typeof options.labId==="string"&&/^[a-z0-9-]{8,48}$/.test(options.labId)?options.labId:undefined;
+      const c=add("note",{title:name,w:545,h:462,labId});
+      edit(c,String(text??""));persist();reveal(c);
+      const board=b;
+      const open=()=>{if(!desk.hidden&&board===b&&get(c.id))workbench.markdown(c)};
+      if(entering)window.addEventListener("hashchange",open,{once:true});
+      else open();
+      return {boardId:String(b.id),itemId:String(c.id)};
+    },
+    open(boardId,itemId){
+      const board=state.boards.find(s=>s.id===String(boardId));
+      const card=board?.items.find(s=>s.id===String(itemId));
+      if(!board||(itemId&&!card))return false;
+      locate(board,card);return true;
+    },
+    flush:flushEdits
+  };
   actions.workshops=()=>Workshops.gallery(plan=>{
     if($('desktop').hidden)actions.desktop();
     const next=sheet(plan.title);let n=2;

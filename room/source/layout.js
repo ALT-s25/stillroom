@@ -76,7 +76,14 @@ export function layout({desk,cup,cat,keys,mouse,player,papers,arm,shades,rendere
    }
    persist();
   }
-  return {items,begin,finish,drag,restore,get moving(){return !!active},get editing(){return editing},set(on){finish();editing=on}};
+  function snapshot(){return Object.fromEntries([...items.values()].map(({id,obj})=>[id,[obj.position.x,obj.position.z]]))}
+  function showPositions(coords){
+   for(const m of items.values()){
+    const v=coords?.[m.id],d=defaults.get(m.id);
+    if(v?.length===2&&v.every(n=>Number.isFinite(n)&&Math.abs(n)<5))place(m,...v);else place(m,d.x,d.z);
+   }
+  }
+  return {snapshot,showPositions,items,begin,finish,drag,restore,get moving(){return !!active},get editing(){return editing},set(on){finish();editing=on}};
 }
 
 export function steam(cup){

@@ -58,7 +58,7 @@ export function west(kit){
    }
    for(let n=0;n<3400;n++){c.fillStyle=rnd()<.5?'#fff5':'#35150313';c.fillRect(rnd()*512,rnd()*512,3,.9)}
  });
- const cloth=hex=>mat(hex,{map:linen,roughness:.99,side:T.DoubleSide});
+ const cloth=hex=>mat(hex,{map:linen,bumpMap:linen,bumpScale:.007,roughness:.99,side:T.DoubleSide});
  const ivory=cloth(0xffedcf),oat=cloth(0xecbb86),navy=cloth(0x526382);
  const bedroom=group(root,-13.49,1.08,0);
  const pad=group(root,-13.49,0,0);
@@ -97,12 +97,28 @@ export function west(kit){
  for(const x of [-2.1,.32,2.76])box(bedroom,dark,x,3.565,-1.79,.094,2.91,.074);
  for(const h of [2.159,4.955])box(bedroom,oak,.33,h,-1.793,4.96,.123,.16);
  rod(bedroom,brass,[-2.63,5.42,-1.48],[3.103,5.42,-1.48],.042);
+ // The rod stays still while the free edge catches the breeze. Both curtains
+ // share a draw call after the furniture bake and keep their original UVs.
+ const voile=cloth(0xffead2),air={value:new T.Vector2()},still=matchMedia('(prefers-reduced-motion:reduce)');
+ voile.emissive.setHex(0x553525);voile.emissiveIntensity=.42;
+ voile.onBeforeCompile=shader=>{
+   shader.uniforms.curtainAir=air;
+   shader.vertexShader='uniform vec2 curtainAir;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+    #include <begin_vertex>
+    float fall=1.0-uv.y;
+    float phase=curtainAir.x*1.27+position.x*.92-uv.y*2.2;
+    float billow=fall*fall*curtainAir.y;
+    transformed.z+=billow*(.121+.089*sin(phase)+.033*cos(phase*1.82+uv.x*6.));
+    transformed.x+=billow*.054*sin(phase*.83);
+    transformed.y+=billow*.019*(1.+sin(phase));
+   `);
+ };
  for(let i of [-1,1]){
    for(let j=0;j<7;j++){
      const o=ring(bedroom,brass,.297+i*(1.421+j*.206),5.411,-1.48,.075,.015,0);
      o.rotation.y=.5*pi;
    }
-   fabric(bedroom,ivory,54,10,(u,v)=>[
+   fabric(bedroom,voile,54,10,(u,v)=>[
      .297+i*(1.313+u*1.423+.157*sin(v*4.1)),5.366-3.32*v+.03*v*sin(u*32),
      -1.422+.096*cos(u*41+v*.7)+.035*sin(u*78)+v*.043
    ]);
@@ -131,7 +147,25 @@ export function west(kit){
    const [x,y,z]=fold(.358+.57*u-.22*v+.013*sin(v*8),.605+.395*v);
    return [x,y+.138+.051*sin(30*u+v*3)+.027*cos(46*u+v*7),z+.104+.11*sin(5*u)];
  }
- fabric(bed,navy,54,28,throwPoint);
+ const indigo=navy.clone(),twill=canvasMap(512,384,(c,w,h)=>{
+   c.fillStyle='#35486a';c.fillRect(0,0,w,h);
+   for(let y=0;y<h;y+=3){
+     c.fillStyle=y%6?'#ffffff14':'#13192528';c.fillRect(0,y,w,1);
+     for(let x=y%4;x<w;x+=6)c.fillRect(x,y,2,3);
+   }
+   for(const y of [16,31,52,326,346,361]){
+     c.fillStyle='#e6c696';c.fillRect(0,y,w,2);
+   }
+   c.strokeStyle='#e9d4ac';c.lineWidth=2;
+   for(const y of [42,337])for(let x=0;x<=w;x+=18){
+     c.beginPath();c.moveTo(x,y);c.lineTo(x+9,y-7);c.lineTo(x+18,y);c.lineTo(x+9,y+7);c.closePath();c.stroke();
+   }
+   for(let y=75;y<323;y+=36)for(let x=13+y%5*4;x<w;x+=34){
+     c.fillStyle='#d4ccb666';c.fillRect(x,y,2,8);c.fillRect(x-3,y+3,8,2);
+   }
+ });
+ indigo.color.setHex(0xfffdf8);indigo.map=twill;indigo.bumpMap=twill;
+ fabric(bed,indigo,54,28,throwPoint);
  for(let j=0;j<38;j++){
    const a=throwPoint(j/38,1);rod(bed,ivory,a,[a[0]-.038,a[1]-.14+rnd()*.06,a[2]+.015],.011,5);
  }
@@ -162,7 +196,11 @@ export function west(kit){
  ball(clock,brass,0,0,0,.215,.215,.101);
  cyl(clock,milk,0,0,.087,.183,.183,.028).rotation.x=pi/2;
  for(let i=0;i<12;i++)box(clock,iron,.151*sin(i*pi/6),.151*cos(i*pi/6),.103,.011,.033,.006).rotation.z=-i*pi/6;
- rod(clock,black,[0,0,.11],[.102,.059,.11],.01);rod(clock,black,[0,0,.11],[-.07,.049,.11],.013);
+ const hands=group(clock,0,0,.113);hands.userData.live=true;
+ const minute=group(hands),hour=group(hands);
+ rod(minute,black,[0,-.019,0],[0,.138,0],.008);
+ rod(hour,black,[0,-.013,.01],[0,.093,.01],.012);
+ ball(clock,copper,0,0,.128,.019);
  for(let s of [-1,1]){
    ball(clock,copper,.149*s,.158,0,.089,.062,.077).rotation.z=-s*.721;
    rod(clock,brass,[.08*s,-.151,0],[.151*s,-.253,0],.019);
@@ -336,4 +374,10 @@ export function west(kit){
  ball(cafe,warm,0,5.07,0,.578,.355,.578);
  ring(cafe,brass,0,5.33,0,.39,.018);
  glow(cafe,0,4.99,0,0xffa340,2.718,.352);
+ return (time,state)=>{
+   const h=state.clockHour??12;
+   hour.rotation.z=-pi*h/6;minute.rotation.z=-2*pi*(h%1);
+   air.value.set(still.matches?0:time,state.weather===3?1.35:state.weather===1?.46:.73);
+   voile.emissiveIntensity=.29+.82*Math.max(0,sin((h-6)*pi/12));
+ };
 }

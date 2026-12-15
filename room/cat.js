@@ -3,6 +3,11 @@ window.CatLife=(()=>{
   const memory=Object.assign({first:0,last:0,stay:false,place:''},read('orange',{}));
   let friend=null;
   const persist=()=>write('orange',memory);
+  if(!memory.met){memory.met=memory.first||Date.now();persist()}
+  function days(){
+    const ordinal=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
+    return 1+Math.max(0,(ordinal(new Date())-ordinal(new Date(memory.met)))/86400000);
+  }
   const when=stamp=>new Date(stamp).toLocaleString('zh-CN',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
   const say=()=>{
     const now=Date.now();
@@ -19,9 +24,9 @@ window.CatLife=(()=>{
     dismiss();
     if(!friend||$('three').hidden)window.visitRoom?.('plan');
     if(!friend||$('three').hidden){toast('需要 3D 模式才能和橘子散步。');return}
-    if(id==='stroke'){say();return}
     let m=friend.state();
-    if(m.mode==='desk'&&id!=='nest')window.visitRoom('plan');
+    if(m.level!==1||(m.mode==='desk'&&id!=='nest'&&(id!=='stroke'||m.at!=='nest')))window.visitRoom('plan');
+    if(id==='stroke'){say();return}
     if(id==='nest'&&m.at==='nest'&&!m.travel){say();return}
     friend.command(id);
     toast({play:'羽毛铃落在客厅里，橘子听到了。',bed:'橘子正往卧室走。',sofa:'橘子准备在沙发上打盹。',nest:'叫了声橘子，它准备回到书桌旁。'}[id]);
@@ -59,12 +64,12 @@ window.CatLife=(()=>{
         <ellipse cx="31" cy="79" rx="10" ry="6" fill="#ffebce"/>
         <ellipse cx="51" cy="79" rx="10" ry="6" fill="#ffebce"/>
       </svg>
-      <div><small id="orangeWhere">${label()}</small><button id="orangeFind">看看它 ${icon('run')}</button></div>
+      <div><small id="orangeWhere">${label()}</small><span class="orangeDays">相伴的第 ${days()} 天</span><button id="orangeFind">看看它 ${icon('run')}</button></div>
      </div>
      <p class="orangeMemo">${seen}</p>
      <div class="orangeActs">${[['stroke','摸摸头'],['play','逗猫铃'],['nest','回书桌'],['sofa','去沙发'],['bed','去卧室']].map(([key,title])=>`<button data-orange="${key}">${title}</button>`).join('')}</div>
      <label class="orangeFree"><span>在公寓里自由走动</span><input type="checkbox" id="orangeFree" ${memory.stay?'':'checked'}></label>
-     <small class="orangeDesc">书桌视角下，橘子会留在猫窝。切到全屋或漫步，它就能四处逛逛。关闭自由走动后，它仍会听你的呼唤。</small>`,'orange');
+     <small class="orangeDesc">切回书桌后，橘子会慢慢走回猫窝。关闭自由走动，它会留在休息的地方，等你叫它。</small>`,'orange');
     $('orangeFind').onclick=follow;
     all('[data-orange]').forEach(x=>x.onclick=()=>invoke(x.dataset.orange));
     $('orangeFree').onchange=e=>{memory.stay=!e.target.checked;persist()};
@@ -74,7 +79,7 @@ window.CatLife=(()=>{
     connect(f){friend=f},
     resting:()=>!!memory.stay,
     arrived(name){memory.place=name;persist()},
-    refresh(){if($('orangeWhere'))$('orangeWhere').textContent=label()},
+    refresh(){if($('panel').open&&$('orangeWhere'))$('orangeWhere').textContent=label()},
     state:()=>friend?.state()
   };
 })();

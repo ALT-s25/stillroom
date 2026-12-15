@@ -13,6 +13,7 @@ const Sessions=(()=>{
    const data=rounds();
    if(!data.some(r=>r.at===done.at)){
      write('rounds',[done,...data].slice(0,1000));
+     window.MemoryHouse?.log('focus',done.goal,{seconds:done.seconds,detail:Math.round(done.seconds/60)+' 分钟'},{at:done.at,uid:'focus-'+done.at});
      Home.grow(done.at);
    }
    delete focus.task;

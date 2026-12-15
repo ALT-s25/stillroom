@@ -131,11 +131,17 @@ function StillroomWorkbench(api){
       </div>
       <footer id="wb-editfoot">${formats.map(([title,label],i)=>`<button title="${title}" aria-label="${title}" data-fmt="${i}">${label}</button>`).join('')}
         <span class="grow"></span><small id="wb-count"></small>
+        ${c.labId?'<button id="wb-lab" title="重开机房实验" aria-label="重开机房实验">'+icon('bars')+'<span>重开实验</span></button>':''}
         <button id="wb-save" title="下载 Markdown" aria-label="下载 Markdown">${icon('save')}</button>
         <button id="wb-send" title="寄给未来的自己" aria-label="寄给未来的自己">${icon('mailDesk')}</button>
       </footer>`,'markdown');
     const ta=$('wb-text'),view=$('wb-view'),title=$('wb-title'),editor=$('wb-editor'),count=$('wb-count');
-    ta.value=c.text;
+    ta.value=c.text;ta.setSelectionRange(0,0);
+    ta.onscroll=()=>{
+      if(editor.dataset.mode!=='split')return;
+      const extent=ta.scrollHeight-ta.clientHeight;
+      view.scrollTop=extent>0?(view.scrollHeight-view.clientHeight)*ta.scrollTop/extent:0;
+    };
     function mode(type){
       editor.dataset.mode=type;
       all('#wb-mode button').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.mode===type)));
@@ -157,7 +163,7 @@ function StillroomWorkbench(api){
     });
     let pending;
     ta.oninput=()=>{
-      c.text=ta.value;update(c);clearTimeout(pending);
+      api.edit(c,ta.value);update(c);clearTimeout(pending);
       if(c.text.length<16000)render();else pending=setTimeout(render,160);
     };
     ta.onkeydown=e=>{
@@ -166,6 +172,7 @@ function StillroomWorkbench(api){
     title.oninput=()=>{if(title.value.trim()){c.title=title.value.trim();update(c)}};
     title.onblur=()=>title.value=c.title;
     $('wb-send').onclick=()=>send(c);
+    if(c.labId)$('wb-lab').onclick=()=>{persist();window.LabBook.open(c.labId)};
     $('wb-save').onclick=()=>download({...c,title:/\.(?:md|markdown)$/i.test(c.title)?c.title:c.title+'.md'});
     render();mode(innerWidth>720?'split':'edit');
   }

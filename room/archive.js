@@ -95,6 +95,8 @@ const Archivist = (() => {
         else row.ext = c.ext;
       } else row.text = c.text;
       if(c.type==='note'&&['rank','load','bound'].includes(c.lesson)) {row.lesson=c.lesson;if(c.pair)row.pair=c.pair;}
+      if(c.type==='note'&&c.studyJournal===true) row.studyJournal=true;
+      if(c.type==='note'&&c.labId)row.labId=c.labId;
       return row;
     });
     return {
@@ -150,6 +152,8 @@ const Archivist = (() => {
         case "code":
           c.text = text(row.text);
           if(c.type==='note'&&['rank','load','bound'].includes(row.lesson)) {c.lesson=row.lesson;if(typeof row.pair==='string') c.pair=row.pair;}
+          if(c.type==='note'&&row.studyJournal===true)c.studyJournal=true;
+          if(c.type==='note'&&typeof row.labId==='string'&&/^[a-z0-9-]{8,48}$/.test(row.labId))c.labId=row.labId;
           break;
         case "term":
           c.log = array(row.log, 60).map((s) => text(s));

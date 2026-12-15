@@ -1,0 +1,52 @@
+/* House directory */
+#houseNav {gap:5px;max-width:calc(100vw - 26px)}
+#houseNav #levelBrowser,#houseNav #memoryEntry{background:#1b181bcc;border-color:#ffffff2c;gap:6px}
+#levelBrowser b{font:500 13px Plex,monospace;letter-spacing:.04em;color:#ffe2b5}
+#houseNav #levelBrowser .ic{width:12px}
+#arrival{position:absolute;pointer-events:none;opacity:0;left:max(22px,3vw);top:20%;display:flex;align-items:center;z-index:4;gap:15px;text-shadow:0 2px 8px #130e0b}
+#arrival b{font:normal 45px Georgia;color:#ffdeb0}
+#arrival span{font-size:18px;letter-spacing:.09em;border-left:1px solid #ffefd979;padding-left:16px}
+#arrival small{display:block;font-size:12px;margin-top:2px;letter-spacing:.025em}
+.houseLinks,.flMove{display:flex;gap:7px;margin:8px 0}
+.houseLinks button,.flMove button{font-size:13px;color:var(--cream);min-height:40px;flex:1;padding:7px 6px;background:#ffffff0b;border:1px solid #ffffff12;border-radius:9px;white-space:nowrap}
+.flMove button:last-child{flex:1.45}.flMove .ic,.houseLinks .ic{width:17px;color:#f4c992}
+.flMove button:hover,.houseLinks button:hover{background:#ffffff1c}
+.flMove button:disabled{opacity:.4}
+#panel[data-page=floors]{width:min(474px,94vw);background:linear-gradient(164deg,#282420,#171614 57%);border:1px solid #ffffff17}
+.flTower{margin:5px 0 17px}
+.flTower button{width:100%;display:grid;grid-template-columns:45px 28px 1fr 36px;gap:12px;align-items:center;text-align:left;padding:13px 8px;border-bottom:1px solid #ffffff12;font-size:15px}
+.flTower button:hover,.flTower button[aria-current=true]{background:linear-gradient(95deg,#ffdab910,#ffffff04);color:#ffdfb1}
+.flTower button b{font:normal 23px Georgia,serif;color:var(--tone);font-variant-numeric:lining-nums}
+.flTower small {font-size:12px;color:#c7bfb5;display:block;margin-top:2px}
+.flTower em{font-size:11px;font-style:normal;color:var(--tone)}
+.flTower button>.ic{color:var(--tone);stroke-width:1.4}
+.flTower button>.ic:last-child{width:16px;justify-self:end}
+.stillBath{height:232px;display:grid;place-content:center;position:relative;border-radius:13px;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 80% 15%,#7eaba0,#42646a 54%,#1d3036)}
+.stillBath div{width:120px;aspect-ratio:1;position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:-1;background:#dff9ea15;box-shadow:0 0 0 12px #e7f8ec16,0 0 0 30px #defffe10,0 0 0 58px #effff609;border:1px solid #ebfffb8c;border-radius:100%;animation:inhale 10s ease-in-out infinite}
+.stillBath b{font-weight:450;letter-spacing:.15em}
+@keyframes inhale{0%,100%{scale:.7}40%{scale:1.6}}
+@media(min-width:1131px) and (max-width:1470px){.roomHead .word span{display:none}.roomHead{gap:16px}#houseNav{left:52%}#houseNav #memoryEntry span{display:none}}
+@media(max-width:1220px){#houseNav{top:76px;left:50%}}
+@media(max-width:790px){#houseNav{top:62px}#houseNav button{font-size:12px;padding-inline:10px}}
+@media(max-width:555px){#houseNav #memoryEntry span{display:none}#houseNav button{padding:0 9px;gap:4px}#houseNav #memoryEntry{width:35px}.flTower button{grid-template-columns:32px 19px 1fr 25px;gap:10px;padding:12px 2px}.flTower button b{font-size:19px}.flTower small{font-size:11px}.flMove button{font-size:12px}}
+@media(max-width:370px){#houseNav button .ic{display:none}#houseNav #memoryEntry .ic{display:block}.flMove .ic{display:none}}
+@media(max-height:540px) and (max-width:1220px){#houseNav{top:53px}}
+body:not([data-floor="1"]) #noteFlag{display:none}
+body.approaching #pins,body.approaching #tourTip,body.approaching #hint{opacity:0!important;pointer-events:none}
+body.examining :is(.chrome,#pins,#phoneTime,#phoneRooms,#houseNav,#noteFlag,#tourTip,#pose,#hint,#arrival,#stick){display:none!important}
+#touchBar{position:absolute;z-index:12;bottom:max(4.5%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:100%;text-align:center}
+#touchBar small{font-size:13px;letter-spacing:.05em;display:block;margin-bottom:9px;color:#fff1d6;text-shadow:0 1px 4px #140903,0 1px 8px #140903}
+#touchBar div{display:inline-flex;padding:5px;gap:2px;border-radius:16px;border:1px solid #f6d8ad52;background:#151312e8;box-shadow:0 10px 32px #110b0855;backdrop-filter:blur(16px)}
+#touchBar button{padding:11px 17px;font-size:14px;border-radius:11px;color:#ffe8ca}
+#touchBar button:first-child{background:#efd2a8;color:#25201b}
+#touchBar button:hover{background:#eedac63c;color:#fff}
+#touchBar #dialInfo{font:14px Plex,monospace;white-space:pre}
+@media(max-width:480px){#touchBar button{padding:10px 13px}#touchBar small{font-size:12px}}
+@media(max-height:460px){#touchBar small{display:none}#touchBar{bottom:5px}#touchBar button{padding:6px 12px}}
+.localViews{border-top:1px solid #ffffff17;padding-top:12px;margin:12px 0}
+.localViews b{font-size:12px;color:#e9c494;font-weight:500;letter-spacing:.09em}
+.localViews div{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.localViews button{font-size:13px;border-radius:9px;padding:9px 12px;background:#ffffff0e;border:1px solid #ffffff12}
+.localViews button:hover{background:#ffe1ae24;color:#ffe3b7}
+body.climbing :is(#houseNav,#stick,#tourTip,.chrome){opacity:0;pointer-events:none}
+@media(max-height:740px){.flTower button{padding-block:7px}.localViews{margin:7px 0;padding-top:6px}}

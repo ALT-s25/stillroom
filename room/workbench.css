@@ -130,6 +130,7 @@
  #desktop .bar .boardName .ic{flex-shrink:0}
 }
 @media(max-width:410px){
+ #wb-lab span{display:none}
  #desktop .bar button{min-width:28px;padding-inline:4px}
  #desktop .bar .boardName{max-width:calc(100vw - 245px);min-width:46px}
  #panel #wb-ops button{padding-inline:6px}

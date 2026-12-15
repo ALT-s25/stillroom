@@ -5,21 +5,32 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 // Use one solar phase for the light coming through every pane of glass.
 // Work in linear light before the final output transform. Preserve point highlights in the dark.
 export function city(scene,apartment,outside){
- const day={value:0},night={value:0},urban={value:1};
+ const day={value:0},night={value:0},urban={value:1},airTint={value:new T.Vector3()};
  function grade(shader){
-  Object.assign(shader.uniforms,{day,night,urban});
-  shader.fragmentShader='uniform float day,night,urban;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+  Object.assign(shader.uniforms,{day,night,urban,airTint});
+  shader.fragmentShader='uniform float day,night,urban;uniform vec3 airTint;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
   #include <map_fragment>
   vec3 c=diffuseColor.rgb;
   float l=dot(c,vec3(.2126,.7152,.0722));
   float peak=max(c.r,max(c.g,c.b));
-  vec3 cool=c*vec3(.093,.22,.55)+vec3(.018,.056,.17)*l;
-  float lamps=smoothstep(.22,.96,peak)*smoothstep(.0,.8,min(c.g,c.r));
-  cool=mix(cool,c,.7*lamps);
-  vec3 morning=mix(vec3(.032,.085,.16),vec3(.63,.815,1.0),smoothstep(.015,.6,l));
-  vec3 lit=mix(c*vec3(.97,1.11,1.15),morning,urban*.65);
-  lit+=vec3(.035,.056,.075)+vec3(.29,.215,.1)*pow(l,1.8);
-  diffuseColor.rgb=mix(mix(c,cool,night),lit,day);
+  // Separate the luminous skyline from the cloud layer with a soft
+  // horizon mask. Keep its colour stable during slow camera movement.
+  float skyBand=.5;
+  #ifdef USE_MAP
+   skyBand=smoothstep(.408,.54,vMapUv.y);
+  #endif
+  float lamps=smoothstep(.18,.91,peak)*smoothstep(.0,.49,min(c.g,c.r));
+  vec3 cool=c*vec3(.077,.178,.456)+vec3(.028,.054,.148)*l;
+  vec3 high=c*vec3(.027,.052,.159)+vec3(.028,.084,.221)*l;
+  cool=mix(cool,high,skyBand*(1.-.65*airTint.z));
+  cool=mix(cool,c,(.74-.692*skyBand)*lamps);
+  vec3 morning=mix(vec3(.026,.076,.139),vec3(.637,.803,.967),smoothstep(.018,.63,l));
+  vec3 lit=mix(c*vec3(.916,1.08,1.14),morning,urban*.69);
+  lit+=vec3(.029,.049,.071)+vec3(.21,.163,.098)*pow(l,1.8);
+  vec3 golden=c*mix(vec3(1.023,.91,.85),vec3(.881,1.05,1.17),airTint.x);
+  vec3 finalSky=mix(mix(golden,cool,night),lit,day);
+  finalSky=mix(finalSky,mix(vec3(.013,.028,.056),vec3(.31,.39,.53),day)+l*vec3(.31,.42,.51),airTint.y);
+  diffuseColor.rgb=finalSky;
   `);
  }
  for(const m of [outside.material,apartment.sky.material,apartment.panel.material,apartment.bedWindow.material])m.onBeforeCompile=grade;
@@ -105,7 +116,9 @@ export function city(scene,apartment,outside){
  return (time,mode,s,sun,dark)=>{
    const t=reduced.matches?0:time;
    day.value=sun;night.value=dark;urban.value=+(s.place<2);
-   district.visible=mode==='walk'&&!!urban.value;
+   const home=(s.floor??1)===1;
+   airTint.value.set(.5+.5*Math.cos(((s.clockHour??12)-6)*Math.PI/12),s.weather===1?.22:s.weather===2?.13:0,+(s.place!==0));
+   district.visible=home&&mode==='walk'&&!!urban.value;
    if(district.visible){
     rooftop.material.color.setRGB(.026+sun*.07,.026+sun*.084,.054+sun*.113);
     alerts.material.opacity=.35+.55*Math.sin(t*2.7)**10;
@@ -117,12 +130,12 @@ export function city(scene,apartment,outside){
     }
     flow.attributes.position.needsUpdate=true;
    }
-   flyer.visible=mode!=='plan'&&s.place<2;
+   flyer.visible=home&&mode!=='plan'&&s.place<2;
    if(flyer.visible){
     const walk=mode==='walk';flyer.position.set(((t/77)%1-.5)*(walk?28:15)+1.4,walk?3.8:3.05,walk?-15:-5.72);
     flyer.children[0].material.opacity=.35+Math.pow(Math.cos(2.4*t),12)*.65;
    }
-   motes.visible=mode!=='plan'&&!reduced.matches;
+   motes.visible=home&&mode!=='plan'&&!reduced.matches;
    if(motes.visible){
     for(let i=0;i<96;i++){
      p[i*3]=Math.sin(i*3.1)*3.94+.16*Math.sin(i+t*.24);
